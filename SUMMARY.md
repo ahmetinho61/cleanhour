@@ -1,6 +1,12 @@
 # CleanHour: Özet
 
-**Durum:** Uygulama bitti ve test edildi (24/24 test geçiyor). **GitHub'a yüklenmedi, canlı link yok.** Bu makinede GitHub CLI (`gh`) kurulu değil, bu yüzden `gh auth status` çalışmadı. Yayın adımları aşağıda.
+**Durum:** Uygulama bitti, test edildi ve yayında.
+
+- **Canlı link:** https://ahmetinho61.github.io/cleanhour/
+- **Repo:** https://github.com/ahmetinho61/cleanhour (public, `main` dalı)
+- GitHub Pages `main` / root'tan yayınlanıyor. 24 testin hepsi canlı adreste de geçti (`CLEANHOUR_URL` ile).
+
+İlk çalıştırmada `gh` kurulu değildi, bu yüzden yayın ertelenmişti. `gh` kurulup giriş yapıldıktan sonra repo oluşturuldu, push edildi ve Pages açıldı.
 
 ## Yapılanlar (4 commit, `main` dalı)
 
@@ -23,7 +29,7 @@
 
 Verdiğim kararlar ve gerekçeleri [DECISIONS.md](DECISIONS.md) dosyasında.
 
-## Senin yapman gerekenler: yayınlama (~5 dk)
+## Yayın adımları (yapıldı, kayıt için)
 
 PowerShell'de `C:\hacks` içinde:
 
@@ -46,13 +52,12 @@ gh api -X POST "repos/$owner/cleanhour/pages" -f "source[branch]=main" -f "sourc
 gh api "repos/$owner/cleanhour/pages" --jq ".html_url,.status"
 ```
 
-Canlı link: `https://<kullanıcı-adın>.github.io/cleanhour/`. Açıldıktan sonra README'ye eklemek istersen ekleyebilirsin.
+Canlı link README'ye eklendi.
 
 **CLI'sız yol:** Bu makinede GitHub Desktop kurulu. *File → Add local repository → C:\hacks*, ardından *Publish repository* (Keep private işaretini kaldır). Sonra GitHub'da *Settings → Pages → Branch: main, / (root) → Save*.
 
 ## Kalan sorunlar ve sınırlamalar
 
-- **Yayınlanmadı:** yukarıdaki adımları senin yapman gerekiyor.
 - **Kaynaklar doğrulanmadı:** README ve "Nasıl çalışır" bölümündeki kaynak listesi (Ember 2026, ETKB 2025, TEİAŞ, EPDK, IPCC AR5) senin verdiğin listeden. Belgeleri ve rakamları ayrıca kontrol etmedim, link de eklemedim.
 - **Ondalık virgül:** sayı alanları İngilizce arayüzde de ondalık virgül gösteriyor (ör. "4,5"). Bu Chromium'un Windows bölge ayarından geliyor, uygulamanın hatası değil.
 - **Mobil tablo:** 390 px'te "Nasıl çalışır" altındaki mevsim tablosu kendi kutusu içinde yatay kayıyor. Sayfanın kendisi kaymıyor.

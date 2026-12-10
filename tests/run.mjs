@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const URL = pathToFileURL(path.join(ROOT, 'index.html')).href;
+const URL = process.env.CLEANHOUR_URL || pathToFileURL(path.join(ROOT, 'index.html')).href;
 const FIX = f => path.join(ROOT, 'tests', 'fixtures', f);
 const SHOTS = path.join(ROOT, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });

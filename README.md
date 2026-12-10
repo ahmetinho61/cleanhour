@@ -2,6 +2,8 @@
 
 **Shift your washing machine, dishwasher or EV charger to the cleanest hours of Türkiye's grid, and see the CO₂ and money it saves.**
 
+**Live demo:** https://ahmetinho61.github.io/cleanhour/
+
 ![CleanHour on desktop](screenshots/hero.png)
 
 Built for **Green Shift Hacks 2026**. It is a single static `index.html` (HTML + CSS + vanilla JS) with no framework, build step, backend or external library.
@@ -90,7 +92,7 @@ npx playwright install chromium
 npm test
 ```
 
-`tests/run.mjs` runs 24 headless checks: no console errors, KPIs in all three modes, the winter washing machine moving to midday, language and season switching, adding and removing appliances, input focus while typing, CSV upload, .ics download, the share link, localStorage, and layout at 1280 px and 390 px. It also refreshes the screenshots in `screenshots/`.
+`tests/run.mjs` runs 24 headless checks: no console errors, KPIs in all three modes, the winter washing machine moving to midday, language and season switching, adding and removing appliances, input focus while typing, CSV upload, .ics download, the share link, localStorage, and layout at 1280 px and 390 px. It also refreshes the screenshots in `screenshots/`. To test the deployed site instead of the local file, set `CLEANHOUR_URL=https://ahmetinho61.github.io/cleanhour/` before `npm test`.
 
 ## License
 
