@@ -64,3 +64,14 @@ Canlı link README'ye eklendi.
 - **Doğrulanmayan kısımlar:** .ics dosyasının biçimi test edildi ama gerçek bir takvim uygulamasına içe aktarılmadı. Dokunmatik tooltip (dokununca açılıyor) gerçek bir telefonda denenmedi.
 - **Model sınırları:** canlı veri değil, ortalama yoğunluk kullanılıyor (marjinal santral genelde gaz), tarifeler tahmini. Hepsi sayfada ve README'de açıkça yazıyor.
 - **Testleri çalıştırmak:** Chromium `node_modules` içine kurulu, bu yüzden testlerden önce `$env:PLAYWRIGHT_BROWSERS_PATH=0` ayarlanmalı. `node_modules` git'e eklenmedi.
+
+## Güncelleme: sade, herkesin anlayabileceği arayüz
+
+- Üstte tek cümlelik sonuç ("Önerilen saatleri kullanırsan yılda 207 kg daha az CO₂ salınır ve 3.764 TL tasarruf edersin") ile "Takvime ekle" ve "Paylaş" düğmeleri.
+- Her bölümde ve her alanda kısa açıklama var.
+- Cihaz kartlarında önce öneri ve yıllık kazanç görünüyor. "Cihaz bilgileri" ve "Ayrıntılı hesap" açılır panellerde.
+- Grafik artık saatlik renkli çubuklardan oluşuyor; altında tarife fiyat şeridi ve "Şu an / Önerilen" satırları var.
+- Teknik model, kaynaklar ve sınırlamalar "Sık sorulan sorular" altında.
+- **Marka (white-label):** `index.html` içindeki tek `BRAND` bloğundan ad, renk, logo, destek linki, varsayılan tarife ve cihazlar değiştirilebiliyor. Ayrıntılar README'nin "Use it under your own brand" bölümünde.
+- Düzeltilen hata: "Model verisine dön" düğmesi gizlenmesi gerektiğinde de görünüyordu.
+- Adres şimdilik aynı kaldı. Ücretsiz bir GitHub organizasyonu açılırsa (ör. `cleanhour-app`) repo oraya taşınıp adres `https://cleanhour-app.github.io` yapılabilir.

@@ -22,7 +22,8 @@ Many home loads are flexible. Whether the laundry runs at 19:00 or at 11:45 rare
   - **Win-win (default):** only times that are both cleaner **and** cheaper than your usual time. If there are none, it keeps your usual time and tells you so.
   - **Bill:** cheapest time. If CO₂ goes up, it is shown in red.
 - **KPIs:** CO₂ avoided per year, % cut in appliance emissions, yearly bill change, and equivalents (car-km, trees).
-- **24-hour chart:** a green-to-brown intensity curve with the peak and night tariff bands, and bars for the usual and suggested runs (split in two when a run crosses midnight). Hover to see the hour, g/kWh, TL/kWh and the source mix.
+- **24-hour chart:** one bar per hour, coloured from green (clean) to brown (dirty), with a tariff strip showing each price band. Below it are lanes for the usual and suggested runs (split in two when a run crosses midnight). Hover or tap to see the hour, g/kWh, TL/kWh and the source mix.
+- **Plain-language interface:** a one-sentence result at the top, a short explanation on every section and field, appliance settings folded away until needed, and an FAQ for the technical details.
 - **"If more homes did this":** scales your saving from one home up to Türkiye's 44.2 million households.
 - **Your own data:** upload a CSV (`hour,gCO2` or `2026-12-01 13:00,312`) to replace the model.
 - **Add to calendar (.ics):** recurring events at the suggested times, with a reminder 5 minutes before.
@@ -78,6 +79,27 @@ Three-time tariff (editable): day 06–17 = 3.00 TL/kWh, peak 17–22 = 4.50, ni
 - It uses **average** intensity. The plant that actually responds to one extra kWh (the marginal plant) is usually gas, so real savings may be smaller.
 - Tariff values are estimates. Edit them to match your bill.
 - Car-km (0.17 kg CO₂/km) and tree (~21 kg CO₂/tree/year) equivalents are rough.
+
+## Use it under your own brand (white-label)
+
+CleanHour is designed so that an energy supplier can host it as its own customer tool. All branding and defaults live in one `BRAND` block at the top of the script in `index.html`:
+
+```js
+const BRAND = {
+  name: 'CleanHour',              // product or company name (header, page title, calendar events)
+  color: '#1f6b45',               // main brand colour (buttons, highlights)
+  logo: '',                       // optional square logo URL; empty = built-in icon
+  homeUrl: '',                    // optional link behind the logo
+  supportUrl: '',                 // optional "Help and contact" link in the footer
+  poweredBy: true,                // shows "Powered by CleanHour" when the name is changed
+  defaultLang: null,              // 'tr' | 'en' | null (= follow the browser)
+  tariff: {type:'tou', day:3.00, peak:4.50, night:1.85, flat:2.95},
+  households: 442000,
+  devices: ['washer','dishwasher','ev']
+};
+```
+
+Change these values, upload `index.html` to any static host, and it is ready to use. No build step or server is needed. Nothing the user enters leaves their browser. Settings are kept in `localStorage`, and the share link carries them in the URL hash.
 
 ## Run locally
 

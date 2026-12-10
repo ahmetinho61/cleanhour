@@ -33,6 +33,7 @@ async function open({ locale = 'tr-TR', width = 1280, height = 900, hash = '', c
   await page.goto(URL + hash);
   return { page, ctx };
 }
+const openSettings = card => card.locator('details.settings').evaluate(d => { d.open = true; });
 const kpiText = page => page.$$eval('#kpis .kpi', els => els.map(e => ({ text: e.innerText.replace(/\s+/g, ' ').trim(), bad: e.classList.contains('bad') })));
 const devResults = page => page.$$eval('.dev', els => els.map(e => ({
   name: e.querySelector('.dev-head input').value,
@@ -90,7 +91,7 @@ console.log('CleanHour tests\n');
   await test('Bill mode flags extra CO₂ in red and never prints "−-"', async () => {
     await page.click('[data-mode=bill]');
     const k = await kpiText(page);
-    const anyRed = await page.$$eval('.result.bad, .msg.red', els => els.length);
+    const anyRed = await page.$$eval('.reco.bad, .msg.red', els => els.length);
     assert(anyRed > 0, 'no red warning on any appliance in bill mode');
     if (k[0].bad) assert(/DAHA FAZLA CO₂/.test(k[0].text) && /\+/.test(k[0].text), 'red CO₂ card text: ' + k[0].text);
     const body = await page.innerText('body');
@@ -100,6 +101,7 @@ console.log('CleanHour tests\n');
   await test('Win-win "no hour" message when nothing is cleaner and cheaper', async () => {
     await page.click('[data-mode=winwin]');
     const card = page.locator('.dev').first();
+    await openSettings(card);
     // usual 22:00, window 22:00–02:00: all night slots cost the same and get dirtier after 22:00
     await card.locator('[data-field=usual]').fill('22:00');
     await card.locator('[data-field=earliest]').fill('22:00');
@@ -127,6 +129,7 @@ console.log('CleanHour tests\n');
   });
 
   await test('Chart tooltip shows hour, g/kWh, TL/kWh and source mix', async () => {
+    await page.locator('#hover').scrollIntoViewIfNeeded();
     const box = await page.locator('#hover').boundingBox();
     await page.mouse.move(box.x + box.width * (13.5 / 24), box.y + box.height / 2);
     const tip = await page.innerText('#tip');
@@ -139,6 +142,7 @@ console.log('CleanHour tests\n');
     // Dishwasher at usual 20:00 for 2.5 h would end at 22:30. Force an overnight run with Bill mode on the EV (22:00 → 00:00)
     await page.selectOption('#chartDev', { index: 1 });
     const card = page.locator('.dev').nth(1);
+    await openSettings(card);
     await card.locator('[data-field=usual]').fill('23:00');
     // usual 23:00–01:30 crosses midnight → 2 pieces; the suggestion (22:00–00:30) crosses too → 2 pieces
     const xs = await page.$$eval('.runbar', els => els.map(e => +e.getAttribute('x')));
@@ -149,6 +153,7 @@ console.log('CleanHour tests\n');
   });
 
   await test('Typing in an input keeps focus', async () => {
+    await openSettings(page.locator('.dev').first());
     const input = page.locator('.dev').first().locator('[data-field=kwh]');
     await input.click(); await input.press('Control+A');
     await page.keyboard.type('1.25', { delay: 40 });
@@ -184,7 +189,7 @@ console.log('CleanHour tests\n');
     await page.click('#langBtn');
     assert((await page.getAttribute('html', 'lang')) === 'en', 'lang attr not en');
     const body = await page.innerText('body');
-    assert(/CO₂ avoided per year/.test(body) && /How it works/.test(body) && /Your appliances/.test(body) && /Dishwasher/.test(body), 'English text missing');
+    assert(/CO₂ avoided per year/.test(body) && /How does CleanHour work/.test(body) && /Your appliances/.test(body) && /Dishwasher/.test(body), 'English text missing');
     assert(!/\b(kpi_|how_|res_|th_|lg_|tt_|csv_|ch_)[a-z_]+\b/.test(body), 'raw i18n key visible');
     assert(!/Cihazların|Yılda önlenen/.test(body), 'Turkish leftovers in English UI');
     await page.click('#langBtn');
@@ -202,7 +207,7 @@ console.log('CleanHour tests\n');
     assert(/Eksik saatler: 5, 13/.test(err), err);
     assert((await page.innerText('#srcBadge')) === 'Senin verin', 'bad file should keep previous data');
     await page.click('#backModel');
-    assert((await page.innerText('#srcBadge')) === 'Model', 'badge not back to Model');
+    assert((await page.innerText('#srcBadge')) === 'Model verisi', 'badge not back to Model');
     assert(!(await page.isVisible('#backModel')), 'back button still visible');
   });
 

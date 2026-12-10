@@ -1,224 +1,326 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CleanHour</title>
-<meta name="description" content="Shift flexible home appliances to the lowest-carbon hours of Türkiye's grid and see the CO₂ you avoid.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231f5130'/%3E%3Cpath d='M16 8v8l5 3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="Ev cihazlarınızı elektriğin en temiz ve en uygun saatlerinde çalıştırın. Shift home appliances to the cleanest hours of Türkiye's grid.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6b45'/%3E%3Cpath d='M16 8v8l5 3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#f7f6f1; --card:#ffffff; --ink:#1c2420; --muted:#5f6b64; --line:#e3e1d8;
-  --green:#1f5130; --green-2:#2e7d4f; --green-soft:#e6f0e8; --red:#b3261e; --red-soft:#fbe9e7;
-  --brown:#7a4a1e; --peak:#f6e8d2; --night:#e5eaf2; --radius:14px;
+  --brand:#1f6b45;
+  --brand-ink:#ffffff;
+  --brand-soft:color-mix(in srgb, var(--brand) 9%, #ffffff);
+  --brand-line:color-mix(in srgb, var(--brand) 28%, #ffffff);
+  --bg:#f5f6f4; --surface:#ffffff; --ink:#18211c; --ink-2:#3a4540; --muted:#66716b; --line:#e3e6e2; --line-2:#eef0ed;
+  --good:#24804f; --good-soft:#e8f3ec; --bad:#b42318; --bad-soft:#fdecea; --warn-soft:#fbf3e4; --warn-line:#e9cf9c;
+  --clean:#2f8f5b; --mid:#d2a23a; --dirty:#8a5a2b;
+  --r:16px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(16,24,20,.04),0 1px 3px rgba(16,24,20,.06);
   color-scheme: light;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-.num,input[type=number],table,.kpi .v,.tip,.scale-out{font-variant-numeric:tabular-nums}
-a{color:var(--green-2)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 6px}
-.brand{display:flex;align-items:center;gap:10px}
-.brand .logo{width:34px;height:34px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
-.brand h1{font-size:22px;margin:0;letter-spacing:-.01em}
-.tagline{color:var(--muted);margin:2px 0 16px;max-width:760px}
-button,.btn{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;line-height:1.2}
-button:hover,.btn:hover{border-color:#c4c1b2}
-button.primary,.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
-button.primary:hover,.btn.primary:hover{background:#18432a}
-button.ghost{background:transparent}
-button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid var(--green-2);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
-.card h2{font-size:16px;margin:0 0 10px}
-.grid{display:grid;gap:14px}
-/* KPIs */
-.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
-.kpi{display:flex;flex-direction:column;gap:2px}
-.kpi .l{font-size:13px;color:var(--muted)}
-.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--green);line-height:1.15}
-.kpi .s{font-size:13px;color:var(--muted)}
-.kpi.bad{background:var(--red-soft);border-color:#f0c4bf}
-.kpi.bad .v{color:var(--red)}
-.kpi .v.red{color:var(--red)}
-.kpi .tag{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--green);text-transform:uppercase}
-.kpi .tag.red{color:var(--red)}
-.kpi-note{color:var(--muted);font-size:13px;margin:8px 2px 18px}
-/* controls */
-.controls{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{padding:6px 11px;border-radius:999px}
-.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
-label.f{display:flex;flex-direction:column;justify-content:space-between;gap:3px;font-size:12.5px;color:var(--muted)}
-input,select{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
-input[type=time]{padding:5px 6px}
-.tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-/* chart */
-.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.chart-head h2{margin:0}
-.chart-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.chart-tools select{width:auto;max-width:210px}
-.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
-.badge.user{background:#efe5d3;color:var(--brown)}
-#chart{position:relative;width:100%;touch-action:pan-y}
-#chart svg{display:block;width:100%;height:auto;overflow:visible}
-#chart text{font:11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
-.tip{position:absolute;pointer-events:none;background:#1c2420;color:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.45;min-width:170px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transition:opacity .08s;z-index:5}
-.tip.on{opacity:1}
-.tip b{font-size:13.5px}
-.tip .mix{display:grid;grid-template-columns:auto auto;gap:0 12px;margin-top:4px;color:#d7ddd9}
-.tip .mix span:nth-child(even){text-align:right}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:6px}
-.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.insight{margin-top:12px;padding:10px 12px;border-left:4px solid var(--green-2);background:var(--green-soft);border-radius:8px;font-size:14px}
-.insight.conflict{border-color:var(--brown);background:#f6eee2}
-.csv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
-.csv-row .err{color:var(--red);font-weight:600}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.num,input[type=number],table,.kpi .v,.tip,.scale-out,.reco .time,.chip{font-variant-numeric:tabular-nums}
+a{color:var(--brand)}
+h1,h2,h3{letter-spacing:-.015em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.topbar{background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.brand .logo{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;flex:none;overflow:hidden}
+.brand .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+
+/* ---------- buttons & inputs ---------- */
+button,.btn{font:inherit;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);padding:8px 14px;line-height:1.25;display:inline-flex;align-items:center;gap:7px;position:relative}
+button:hover,.btn:hover{border-color:#c9cec9;background:#fafbfa}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.primary:hover{background:color-mix(in srgb, var(--brand) 86%, #000)}
+button.link{border:0;background:none;padding:4px 6px;color:var(--brand);font-weight:600}
+button.icon{padding:6px;border-color:transparent;background:transparent;color:var(--muted)}
+button.icon:hover{background:var(--line-2);color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.btn:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+button svg,.btn svg{flex:none}
+input,select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;min-width:0;width:100%}
+input:hover,select:hover{border-color:#cfd4cf}
+input[type=time]{padding:7px 8px}
 .btn input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-/* devices */
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 10px}
-.section-head h2{font-size:18px;margin:0}
-.devices{grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr))}
-.dev{display:flex;flex-direction:column;gap:10px}
-.dev.selected{border-color:var(--green-2);box-shadow:0 0 0 1px var(--green-2)}
-.dev-head{display:flex;gap:8px;align-items:center}
-.dev-head input{font-weight:600;font-size:15px}
-.dev-head button{flex:none}
-.dev-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.result{background:var(--green-soft);border-radius:10px;padding:10px 12px}
-.result .when{font-size:17px;font-weight:650;color:var(--green)}
-.result .when small{font-weight:400;color:var(--muted);font-size:13px}
-.result.bad{background:var(--red-soft)}
-.result.bad .when{color:var(--red)}
-.result.neutral{background:#f1f0ea}
-.result.neutral .when{color:var(--ink)}
-.msg{font-size:13px;margin:6px 0 0}
-.msg.red{color:var(--red);font-weight:600}
-.tbl-wrap{overflow-x:auto}
-table.t{width:100%;border-collapse:collapse;font-size:13px}
-table.t th,table.t td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-table.t th:first-child,table.t td:first-child{text-align:left;padding-left:0}
-table.t thead th{color:var(--muted);font-weight:500}
-table.t tr:last-child td{border-bottom:0;font-weight:600}
-.pos{color:var(--green-2)} .neg{color:var(--red)}
-.add-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.add-row select{width:auto}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
-#shareOut{flex:1 1 260px;font-size:12.5px;color:var(--muted);display:none}
+
+/* ---------- layout ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+section.block{margin-top:40px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{font-size:20px;margin:0 0 2px}
+.sec-head p{margin:0;color:var(--muted);font-size:14.5px;max-width:620px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 0;line-height:1.45}
+
+/* ---------- hero ---------- */
+.hero{padding:32px 0 8px}
+.hero h1{font-size:30px;line-height:1.2;margin:0 0 8px;max-width:720px}
+.hero .lead{color:var(--ink-2);font-size:16px;margin:0;max-width:680px}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px}
+.steps li{display:flex;align-items:center}
+.summary{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;border-left:4px solid var(--brand);background:var(--surface)}
+.summary.bad{border-left-color:var(--bad)}
+.summary p{margin:0;font-size:17px;max-width:640px;line-height:1.45}
+.summary .meta{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#shareOut{display:none;margin-top:10px;font-size:13px;color:var(--muted)}
 #shareOut.on{display:block}
-/* scale */
-.scale{margin-top:24px}
-.scale-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips button{border-radius:999px;padding:5px 10px;font-size:13px}
-.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-.scale-out{font-size:34px;font-weight:700;color:var(--green);letter-spacing:-.02em;line-height:1.1}
-.scale-out.red{color:var(--red)}
-.scale-sub{color:var(--muted);font-size:13.5px}
-/* how */
-.how{margin-top:24px}
-.how h3{font-size:15px;margin:18px 0 6px}
-.how p,.how li{color:#33403a;font-size:14.5px}
-.how ul{padding-left:20px;margin:6px 0}
-.how table.t{max-width:680px}
-.how .tbl-wrap{margin:8px 0}
-footer{color:var(--muted);font-size:13px;padding:24px 0 40px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:#1c2420;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:all .2s;z-index:20;max-width:calc(100% - 32px)}
+
+/* ---------- KPIs ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:16px 18px}
+.kpi .l{font-size:13.5px;color:var(--ink-2);font-weight:600}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--good);line-height:1.2;margin-top:4px}
+.kpi .tag{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--good);text-transform:uppercase}
+.kpi .s{font-size:13px;color:var(--ink-2)}
+.kpi .x{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.kpi.bad{background:var(--bad-soft);border-color:#f3c7c2}
+.kpi.bad .v,.kpi .v.red,.kpi .tag.red{color:var(--bad)}
+.kpi-note{color:var(--muted);font-size:13px;margin:10px 2px 0}
+
+/* ---------- appliances ---------- */
+.devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:14px}
+.dev{display:flex;flex-direction:column;gap:14px;padding:18px}
+.dev.selected{border-color:var(--brand-line);box-shadow:0 0 0 1px var(--brand-line),var(--shadow)}
+.dev-head{display:flex;gap:10px;align-items:center}
+.dev-ico{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+.dev-head input{font-weight:650;font-size:16px;border-color:transparent;padding:6px 8px;background:transparent}
+.dev-head input:hover{border-color:var(--line)}
+.dev-head input:focus{background:#fff;border-color:var(--line)}
+.reco{border-radius:12px;background:var(--good-soft);padding:14px 16px}
+.reco .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--good)}
+.reco .when{font-size:20px;font-weight:700;color:var(--ink);margin-top:2px}
+.reco .when small{font-weight:500;color:var(--muted);font-size:14px;margin-left:4px}
+.reco.bad{background:var(--bad-soft)} .reco.bad .lbl{color:var(--bad)}
+.reco.neutral{background:#f2f3f1} .reco.neutral .lbl{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;color:var(--good);border:1px solid color-mix(in srgb, var(--good) 25%, #fff)}
+.chip.red{color:var(--bad);border-color:color-mix(in srgb, var(--bad) 25%, #fff)}
+.chip.gray{color:var(--muted);border-color:var(--line)}
+.msg{font-size:13.5px;margin:8px 0 0;color:var(--ink-2)}
+.msg.red{color:var(--bad);font-weight:600}
+details.fold{border-top:1px solid var(--line-2);padding-top:10px}
+details.fold + details.fold{margin-top:-4px}
+details.fold summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;color:var(--ink-2);padding:2px 0;border-radius:6px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .15s}
+details.fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+details.fold summary .sub{font-weight:400;color:var(--muted);font-size:13px;margin:0 12px 0 auto;text-align:right}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 14px;margin-top:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field .fl{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.field .fh{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:-2px}
+.tbl-wrap{overflow-x:auto;margin-top:10px}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th,table.t td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left;padding-left:0}
+table.t thead th{color:var(--muted);font-weight:500;font-size:12.5px}
+table.t tbody tr:last-child td{border-bottom:0;font-weight:650}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.add-card{display:flex;flex-direction:column;justify-content:center;gap:10px;border-style:dashed;box-shadow:none;background:transparent}
+.add-card h3{margin:0;font-size:16px}
+.add-row{display:flex;gap:8px}
+.add-row select{flex:1}
+
+/* ---------- chart ---------- */
+.chart-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chart-tools label{font-size:13.5px;color:var(--muted)}
+.chart-tools select{width:auto;max-width:230px;font-size:14px;padding:6px 10px}
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.badge.user{background:var(--warn-soft);color:var(--dirty)}
+#chart{position:relative;width:100%;touch-action:pan-y;margin-top:8px}
+#chart svg{display:block;width:100%;height:auto;overflow:visible}
+#chart text{font:11.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+#chart text.strong{fill:var(--ink-2);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:#18211c;color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;min-width:184px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .08s;z-index:5}
+.tip.on{opacity:1}
+.tip b{font-size:14px}
+.tip .lvl{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;color:#18211c}
+.tip .mix{display:grid;grid-template-columns:auto auto;gap:0 14px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.15);color:#d5dcd8}
+.tip .mix span:nth-child(even){text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.insight{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--good-soft);font-size:14.5px;color:var(--ink-2)}
+.insight.conflict{background:var(--warn-soft);border:1px solid var(--warn-line)}
+.csv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2);font-size:13.5px;color:var(--muted)}
+.csv-row .err{color:var(--bad);font-weight:600}
+.csv-row .btn{font-size:13.5px;padding:6px 12px}
+
+/* ---------- preferences ---------- */
+.prefs{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.prefs h3{font-size:16px;margin:0 0 2px}
+.prefs .card > p.hint{margin:0 0 12px}
+.options{display:grid;gap:8px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:11px 14px;border-radius:12px;width:100%}
+.opt b{font-size:14.5px}
+.opt span{font-size:13px;color:var(--muted);font-weight:400}
+.opt[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 1px var(--brand)}
+.opt .rec{font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.05em;margin-left:6px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--line-2);border-radius:12px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:var(--shadow);font-weight:600;color:var(--ink)}
+.pref-sub + .pref-sub{margin-top:20px;padding-top:18px;border-top:1px solid var(--line-2)}
+.tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tariff-grid .field .fl{font-size:12.5px}
+
+/* ---------- scale ---------- */
+.scale-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hh-chips button{border-radius:999px;padding:5px 12px;font-size:13px}
+.hh-chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.scale-out{font-size:38px;font-weight:750;color:var(--good);letter-spacing:-.02em;line-height:1.1}
+.scale-out.red{color:var(--bad)}
+.scale-sub{color:var(--ink-2);font-size:14px;margin-top:4px}
+
+/* ---------- FAQ ---------- */
+.faq{padding:6px 20px}
+.faq details{border-bottom:1px solid var(--line-2);padding:14px 0}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;list-style:none;font-weight:650;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;font-weight:400;color:var(--muted);line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq .ans{color:var(--ink-2);font-size:14.5px;padding-top:6px}
+.faq .ans p{margin:8px 0}
+.faq .ans ul{margin:8px 0;padding-left:20px}
+.faq .ans li{margin:3px 0}
+
+footer{color:var(--muted);font-size:13px;padding:32px 0 44px;margin-top:40px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:#18211c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:all .2s;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
 @media (max-width:900px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .controls{grid-template-columns:1fr}
+  .prefs{grid-template-columns:1fr}
 }
 @media (max-width:640px){
-  .scale-grid{grid-template-columns:1fr}
+  .scale-grid{grid-template-columns:1fr;gap:14px}
+  .hero h1{font-size:25px}
+  section.block{margin-top:32px}
 }
 @media (max-width:420px){
-  .devices{grid-template-columns:1fr}
-  .dev-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .brand h1{font-size:20px}
   .kpis{gap:10px}
-  .kpi{padding:12px}
+  .kpi{padding:13px 14px}
   .kpi .v{font-size:22px}
-  .card{padding:14px}
-  table.t{font-size:12px}
-  table.t th,table.t td{padding:4px 3px}
-  .chart-tools select{max-width:170px}
+  .card{padding:16px}
+  .dev{padding:16px}
+  .fields{grid-template-columns:1fr 1fr;gap:12px 10px}
+  .tariff-grid{gap:8px}
+  table.t{font-size:12.5px}
+  table.t th,table.t td{padding:5px 4px}
+  .chart-tools select{max-width:190px}
+  .summary p{font-size:16px}
+  .scale-out{font-size:32px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M16 5v11l7 4" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></div>
-      <h1>CleanHour</h1>
-    </div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#" id="brandLink"><span class="logo" id="brandLogo"></span><span id="brandName"></span></a>
     <button id="langBtn" type="button"></button>
-  </header>
-  <p class="tagline" data-i18n="tagline"></p>
+  </div>
+</header>
 
-  <section class="grid kpis" id="kpis" aria-live="polite"></section>
-  <p class="kpi-note" id="kpiNote"></p>
-
-  <section class="grid controls">
-    <div class="card">
-      <h2 data-i18n="season"></h2>
-      <div class="seg" id="seasonSeg"></div>
-      <p class="hint" data-i18n="season_hint"></p>
+<main class="wrap">
+  <!-- HERO + RESULT -->
+  <section class="hero">
+    <h1 data-i18n="hero_title"></h1>
+    <p class="lead" data-i18n="hero_lead"></p>
+    <ol class="steps">
+      <li><span class="step">1</span><span data-i18n="step1"></span></li>
+      <li><span class="step">2</span><span data-i18n="step2"></span></li>
+      <li><span class="step">3</span><span data-i18n="step3"></span></li>
+    </ol>
+    <div class="card summary" id="summary">
+      <p id="summaryText"></p>
+      <div class="actions">
+        <button type="button" id="icsBtn" class="primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="export_ics"></span></button>
+        <button type="button" id="shareBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span data-i18n="share"></span></button>
+      </div>
     </div>
-    <div class="card">
-      <h2 data-i18n="mode"></h2>
-      <div class="seg" id="modeSeg"></div>
-      <p class="hint" id="modeHint"></p>
-    </div>
-    <div class="card">
-      <h2 data-i18n="tariff"></h2>
-      <div class="seg" id="tariffSeg"></div>
-      <div class="tariff-grid" id="tariffInputs"></div>
-    </div>
+    <input type="text" id="shareOut" readonly aria-label="Link">
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+    <p class="kpi-note" id="kpiNote"></p>
   </section>
 
-  <section class="card">
-    <div class="chart-head">
-      <h2 data-i18n="chart_title"></h2>
+  <!-- APPLIANCES -->
+  <section class="block" id="devicesSec">
+    <div class="sec-head">
+      <div><h2 data-i18n="devices"></h2><p data-i18n="devices_d"></p></div>
+    </div>
+    <div class="devices" id="devices"></div>
+  </section>
+
+  <!-- CHART -->
+  <section class="block">
+    <div class="sec-head">
+      <div><h2 data-i18n="chart_title"></h2><p data-i18n="chart_d"></p></div>
       <div class="chart-tools">
         <span class="badge" id="srcBadge"></span>
-        <label class="sr" for="chartDev" style="font-size:13px;color:var(--muted)" data-i18n="chart_device"></label>
+        <label for="chartDev" data-i18n="chart_device"></label>
         <select id="chartDev"></select>
       </div>
     </div>
-    <div id="chart"></div>
-    <div class="legend" id="legend"></div>
-    <div class="insight" id="insight"></div>
-    <div class="csv-row">
-      <label class="btn"><span data-i18n="upload_csv"></span><input type="file" id="csvFile" accept=".csv,text/csv,text/plain"></label>
-      <button type="button" id="backModel" class="ghost" data-i18n="back_model" hidden></button>
-      <span id="csvMsg" data-i18n="csv_help"></span>
+    <div class="card">
+      <div id="chart"></div>
+      <div class="legend" id="legend"></div>
+      <div class="insight" id="insight"></div>
+      <div class="csv-row">
+        <span data-i18n="csv_q"></span>
+        <label class="btn"><span data-i18n="upload_csv"></span><input type="file" id="csvFile" accept=".csv,text/csv,text/plain"></label>
+        <button type="button" id="backModel" class="link" data-i18n="back_model" hidden></button>
+        <span id="csvMsg" data-i18n="csv_help"></span>
+      </div>
     </div>
   </section>
 
-  <div class="section-head">
-    <h2 data-i18n="devices"></h2>
-    <div class="add-row">
-      <select id="presetSel"></select>
-      <button class="primary" id="addBtn" type="button" data-i18n="add_device"></button>
+  <!-- PREFERENCES -->
+  <section class="block" id="prefs">
+    <div class="sec-head">
+      <div><h2 data-i18n="prefs"></h2><p data-i18n="prefs_d"></p></div>
     </div>
-  </div>
-  <section class="grid devices" id="devices"></section>
-  <div class="actions">
-    <button type="button" id="icsBtn" data-i18n="export_ics"></button>
-    <button type="button" id="shareBtn" data-i18n="share"></button>
-    <input type="text" id="shareOut" readonly>
-  </div>
+    <div class="prefs">
+      <div class="card">
+        <h3 data-i18n="mode"></h3>
+        <p class="hint" data-i18n="mode_d"></p>
+        <div class="options" id="modeOpts"></div>
+      </div>
+      <div class="card">
+        <div class="pref-sub">
+          <h3 data-i18n="tariff"></h3>
+          <p class="hint" data-i18n="tariff_d"></p>
+          <div class="seg" id="tariffSeg" style="margin-top:12px"></div>
+          <div class="tariff-grid" id="tariffInputs"></div>
+        </div>
+        <div class="pref-sub">
+          <h3 data-i18n="season"></h3>
+          <p class="hint" data-i18n="season_hint"></p>
+          <div class="seg" id="seasonSeg" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <section class="card scale">
-    <h2 data-i18n="scale_title"></h2>
-    <div class="scale-grid">
+  <!-- SCALE -->
+  <section class="block">
+    <div class="sec-head">
+      <div><h2 data-i18n="scale_title"></h2><p data-i18n="scale_d"></p></div>
+    </div>
+    <div class="card scale-grid">
       <div>
-        <label class="f"><span data-i18n="households"></span><input type="number" id="hh" min="1" step="1"></label>
-        <div class="chips" id="chips"></div>
+        <label class="field" for="hh"><span class="fl" data-i18n="households"></span></label>
+        <input type="number" id="hh" min="1" step="1" style="margin-top:4px">
+        <div class="hh-chips" id="chips"></div>
       </div>
       <div>
         <div class="scale-out" id="scaleOut"></div>
@@ -227,151 +329,224 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 40px}
     </div>
   </section>
 
-  <section class="card how" id="how"></section>
+  <!-- FAQ -->
+  <section class="block">
+    <div class="sec-head"><div><h2 data-i18n="faq"></h2><p data-i18n="faq_d"></p></div></div>
+    <div class="card faq" id="how"></div>
+  </section>
+</main>
 
-  <footer data-i18n-html="footer"></footer>
-</div>
+<footer><div class="wrap"><span id="footL"></span><span id="footR"></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 'use strict';
 /* =====================================================================
-   1. I18N: every visible string lives here
+   0. BRAND / WHITE-LABEL SETTINGS
+   An energy company can rebrand the tool by editing only this block.
+   ===================================================================== */
+const BRAND = {
+  name: 'CleanHour',              // product or company name shown in the header and title
+  color: '#1f6b45',               // main brand colour (buttons, highlights)
+  logo: '',                       // optional logo image URL (square works best); empty = built-in icon
+  homeUrl: '',                    // optional link for the logo (e.g. company website)
+  supportUrl: '',                 // optional "Help / contact" link in the footer
+  poweredBy: true,                // show "Powered by CleanHour" when the name is changed
+  defaultLang: null,              // 'tr' | 'en' | null (= follow the browser)
+  tariff: {type:'tou', day:3.00, peak:4.50, night:1.85, flat:2.95},   // default TL/kWh prices
+  households: 442000,             // default value of the "If more homes did this" card
+  devices: ['washer','dishwasher','ev']                                 // appliances shown on first visit
+};
+
+/* =====================================================================
+   1. TEXT (TR / EN): every visible string lives here
    ===================================================================== */
 const I18N = {
-  en: {
-    lang_switch: "Türkçe", lang_label: "Türkçeye geç",
-    tagline: "Run your flexible appliances when Türkiye's grid is cleanest, and see the CO₂ you avoid.",
-    season: "Season", season_hint: "Picked from today's month. Change it to compare.",
-    winter: "Winter", spring: "Spring", summer: "Summer", autumn: "Autumn",
-    mode: "Mode", mode_climate: "Climate", mode_winwin: "Win-win", mode_bill: "Bill",
-    mode_climate_d: "Lowest CO₂, whatever the price.",
-    mode_winwin_d: "Only hours that are both cleaner and cheaper than your usual time.",
-    mode_bill_d: "Cheapest hour, even if it is dirtier.",
-    tariff: "Tariff (TL/kWh)", tariff_tou: "Three-time", tariff_flat: "Single-rate",
-    t_day: "Day 06–17", t_peak: "Peak 17–22", t_night: "Night 22–06", t_flat: "Single rate",
-    kpi_co2: "CO₂ avoided per year", kpi_co2_bad: "Extra CO₂ per year",
-    kpi_co2_more: "MORE CO₂", kpi_co2_s: "{p} kg → {q} kg",
-    kpi_pct: "Cut in appliance emissions", kpi_pct_bad: "Change in appliance emissions",
-    pct: "{x}%", pct_more: "+{x}% more",
-    kpi_bill: "Yearly bill change", bill_save: "saved", bill_more: "more", bill_same: "No change",
-    kpi_eq: "Equivalent to", eq_km: "{x} km", eq_km_s: "of car driving · ≈ {t} trees/year", eq_none: "–", eq_none_s: "Nothing saved in this mode",
-    kpi_note: "Yearly totals for {n} appliances · {mode} mode · {season} · {src}",
-    chart_title: "Grid carbon intensity over a day", chart_device: "Bars for",
-    src_model: "Model", src_user: "Your data",
-    lg_curve: "g CO₂/kWh (green = clean, brown = dirty)", lg_usual: "Usual run", lg_sugg: "Suggested run", lg_peak: "Peak tariff 17–22", lg_night: "Night tariff 22–06",
-    band_peak: "Peak", band_night: "Night", lane_usual: "Usual", lane_sugg: "Suggested",
-    tt_int: "{x} g CO₂/kWh", tt_price: "{x} TL/kWh", tt_mixnone: "Source mix only available for the model.",
-    coal: "Coal", gas: "Gas", solar: "Solar", wind: "Wind", hydro: "Hydro", other: "Other",
-    insight_conflict: "<b>Hidden conflict:</b> the cheapest hours (night) are among the dirtiest. The cleanest hours are around <b>{x}</b>, when solar peaks. Night power is <b>{y}% dirtier</b>.",
-    insight_conflict_user: "<b>Hidden conflict:</b> the cheapest hours (night) are among the dirtiest. In your data the cleanest hours are around <b>{x}</b>. Night power is <b>{y}% dirtier</b>.",
-    insight_plain: "Cleanest hour: <b>{a}</b> ({ai} g/kWh). Dirtiest: <b>{b}</b> ({bi} g/kWh). The dirtiest hour is <b>{y}% dirtier</b>.",
-    upload_csv: "Upload CSV", back_model: "Back to model",
-    csv_help: "Format: hour,gCO2 (0–23) or 2026-12-01 13:00,312. Hours are read as Istanbul time.",
-    csv_ok: "Loaded {n} rows, averaged into 24 hours.", csv_err_empty: "No valid rows found in the file.",
-    csv_err_missing: "Missing hours: {h}. The file must cover all 24 hours.",
-    devices: "Your appliances", add_device: "Add", remove: "Remove", dev_name: "Appliance name",
-    p_washer: "Washing machine", p_dishwasher: "Dishwasher", p_ev: "EV charging (7 kW)",
-    p_dryer: "Tumble dryer", p_heater: "Electric water heater", p_ebike: "E-bike", p_custom: "Custom appliance",
-    f_kwh: "kWh per run", f_dur: "Duration (h)", f_week: "Runs / week",
-    f_usual: "Usual start", f_earliest: "Earliest start", f_latest: "Latest finish",
-    res_start: "Start at {to}", res_instead: "instead of {from}", res_keep: "Keep {from}",
-    res_same: "Your usual time is already the best in this window.",
-    none_winwin: "No hour in this window is both cleaner and cheaper. Try Climate mode.",
-    co2_up: "Cheaper, but adds {x} CO₂ per year.",
-    window_short: "The allowed window is shorter than the run time.",
-    th_co2run: "CO₂ / run", th_tlrun: "TL / run", th_co2yr: "CO₂ / year", th_tlyr: "TL / year",
-    row_usual: "Usual", row_sugg: "Suggested", row_diff: "Difference",
-    export_ics: "Add to calendar (.ics)", share: "Share link", copied: "Link copied to clipboard", copy_manual: "Link ready below. Copy it to share.",
-    ics_none: "No appliance runs in a week, so there is nothing to add.", ics_ok: "Calendar file downloaded",
-    ics_desc: "CleanHour suggestion: start at {to} instead of {from}. Change per run: {co2} CO₂, {tl} TL.",
-    loaded_link: "Loaded settings from the shared link", bad_link: "Could not read the shared link",
-    scale_title: "If more homes did this", households: "Households",
-    ch_me: "Just me · 1", ch_nb: "Neighbourhood · 1,000", ch_rize: "Rize · ~120,000", ch_tr1: "1% of Türkiye · 442,000", ch_all: "All 44.2 M homes",
-    scale_t: "{x} t CO₂", scale_s: "avoided per year with your current settings (≈ {t} trees).",
-    scale_t_more: "+{x} t CO₂", scale_s_more: "MORE per year with your current settings. Switch to Climate or Win-win.",
-    how_title: "How it works",
-    how_idea_h: "The idea",
-    how_idea: "Türkiye's electricity comes from a mix of coal, gas, hydro, wind and solar, and the mix changes through the day. Around midday, solar pushes the grid's carbon intensity down. At night and in the evening peak, coal and gas carry more of the load. A washing machine, dishwasher or EV charger usually does not care when it runs. CleanHour finds the slot inside the window you allow where the same kWh causes the least CO₂, and shows what that is worth over a year.",
-    how_model_h: "Grid model",
-    how_model: "A fixed model, built into the page, of an average day in each season (24 hours, Europe/Istanbul time):",
-    how_model_list: "<li>Demand: hourly profile per season (30–54 GW).</li><li>Solar: 28 GW installed, a sine curve between sunrise and sunset, each hour averaged over 6 sub-steps.</li><li>Wind: seasonal mean × (1 + 0.22·sin(2π(h−11)/24)).</li><li>Other renewables (geothermal, biomass): flat 2.4 GW.</li><li>Hydro follows net load: weight = (residual / mean residual)^1.6, scaled to the seasonal mean.</li><li>Remaining fossil load F: coal = clamp(0.6·F, 10, 15.5) GW, gas = max(1.5, F − coal) GW.</li><li>Emission factors (gCO₂e/kWh): coal 980, gas 420, other 200, solar 40, hydro 24, wind 12.</li><li>Intensity = total emissions / total generation, interpolated linearly between hour midpoints.</li>",
-    how_model_check: "Check: the model's annual average is <b>{avg} g CO₂e/kWh</b> and coal's share is <b>{coal}%</b>, close to reported figures for Türkiye.",
-    th_season: "Season", th_cf: "Solar peak CF", th_sun: "Sunrise–sunset", th_wind: "Wind (GW)", th_hydro: "Hydro (GW)", th_mean: "Mean g/kWh", th_range: "Cleanest–dirtiest",
-    how_opt_h: "Optimisation",
-    how_opt: "For each appliance, CleanHour tries every start time in your allowed window in 15-minute steps (windows may cross midnight). CO₂ and cost are integrated in 5-minute steps. <b>Climate</b> picks the lowest CO₂. <b>Win-win</b> only considers starts that are no worse than your usual time on both CO₂ and cost, and picks the smallest co2/co2_usual + tl/tl_usual. <b>Bill</b> picks the cheapest start and flags in red if CO₂ goes up. Yearly value = difference per run × runs per week × 52.",
-    how_lim_h: "Limitations",
-    how_lim: "<li>The grid model is a typical day per season, not live data. Upload a CSV to use real hourly intensities.</li><li>It uses <b>average</b> intensity. The plant that actually responds to an extra kWh (the marginal plant) is usually gas, so real savings may be smaller.</li><li>Tariff values are estimates. Edit them to match your bill.</li><li>Car-km and tree equivalents are rough (0.17 kg CO₂/km, ~21 kg CO₂ per tree per year).</li>",
-    how_src_h: "Sources",
-    how_src: "<li>Ember, Türkiye Electricity Outlook 2026 (generation mix, coal share).</li><li>Ministry of Energy and Natural Resources (ETKB), 2025 installed capacity data.</li><li>TEİAŞ, hourly load data (demand profile shape).</li><li>EPDK, ~44.2 million electricity subscribers (households).</li><li>IPCC AR5, life-cycle emission factors.</li>",
-    footer: "CleanHour · built for Green Shift Hacks 2026 · grid values come from a model, not live data · MIT licence."
-  },
   tr: {
     lang_switch: "English", lang_label: "Switch to English",
-    tagline: "Esnek ev cihazlarını Türkiye şebekesinin en temiz saatlerinde çalıştır, önlediğin CO₂'yi gör.",
-    season: "Mevsim", season_hint: "Bugünün ayına göre seçildi. Karşılaştırmak için değiştir.",
-    winter: "Kış", spring: "İlkbahar", summer: "Yaz", autumn: "Sonbahar",
-    mode: "Mod", mode_climate: "İklim", mode_winwin: "Kazan-kazan", mode_bill: "Fatura",
-    mode_climate_d: "Fiyata bakmadan en düşük CO₂.",
-    mode_winwin_d: "Yalnızca alışılmış saatinden hem daha temiz hem daha ucuz saatler.",
-    mode_bill_d: "En ucuz saat, daha kirli olsa bile.",
-    tariff: "Tarife (TL/kWh)", tariff_tou: "Üç zamanlı", tariff_flat: "Tek zamanlı",
-    t_day: "Gündüz 06–17", t_peak: "Puant 17–22", t_night: "Gece 22–06", t_flat: "Tek zaman",
-    kpi_co2: "Yılda önlenen CO₂", kpi_co2_bad: "Yılda fazladan CO₂",
-    kpi_co2_more: "DAHA FAZLA CO₂", kpi_co2_s: "{p} kg → {q} kg",
-    kpi_pct: "Cihaz emisyonlarında azalma", kpi_pct_bad: "Cihaz emisyonlarında değişim",
-    pct: "%{x}", pct_more: "%{x} artış",
+    hero_title: "Elektriği en temiz saatlerde kullan",
+    hero_lead: "Çamaşır makinesi, bulaşık makinesi ya da araç şarjı gibi cihazları birkaç saat kaydırarak hem karbon salımını hem faturanı azaltabilirsin.",
+    step1: "Cihazlarını kontrol et", step2: "Önerilen saati gör", step3: "Takvimine ekle",
+    sum_both: "Önerilen saatleri kullanırsan yılda <b>{co2}</b> daha az CO₂ salınır ve <b>{tl}</b> tasarruf edersin.",
+    sum_co2_cost: "Önerilen saatleri kullanırsan yılda <b>{co2}</b> daha az CO₂ salınır; faturan yılda <b>{tl}</b> artar.",
+    sum_co2_only: "Önerilen saatleri kullanırsan yılda <b>{co2}</b> daha az CO₂ salınır.",
+    sum_worse: "Bu ayarlarla yılda <b>{tl}</b> tasarruf edersin ama <b>{co2}</b> daha fazla CO₂ salınır. Daha temiz bir sonuç için önceliği <a href=\"#prefs\">Kazan-kazan</a> yap.",
+    sum_none: "Cihazların zaten en uygun saatlerde çalışıyor. Tebrikler!",
+    sum_meta: "{mode} önceliği · {season} · <a href=\"#prefs\">Değiştir</a>",
+    kpi_co2: "Yılda önlenen CO₂", kpi_co2_bad: "Yılda fazladan CO₂", kpi_co2_more: "DAHA FAZLA CO₂", kpi_co2_s: "{p} kg → {q} kg",
+    kpi_co2_x: "Atmosfere salınmayan karbondioksit.",
+    kpi_pct: "Cihaz emisyonlarında azalma", kpi_pct_bad: "Cihaz emisyonlarında değişim", pct: "%{x}", pct_more: "%{x} artış",
+    kpi_pct_x: "Bu cihazların yıllık toplam salımına göre.",
     kpi_bill: "Yıllık fatura değişimi", bill_save: "tasarruf", bill_more: "fazla", bill_same: "Değişiklik yok",
+    kpi_bill_x: "Seçtiğin tarifeye göre tahmini.",
     kpi_eq: "Eşdeğeri", eq_km: "{x} km", eq_km_s: "araç yolu · ≈ {t} ağaç/yıl", eq_none: "–", eq_none_s: "Bu modda tasarruf yok",
+    kpi_eq_x: "Bir otomobilin bu kadar yol gitmesiyle aynı salım.",
     kpi_note: "{n} cihaz için yıllık toplam · {mode} modu · {season} · {src}",
-    chart_title: "Gün içinde şebeke karbon yoğunluğu", chart_device: "Çubuklar",
-    src_model: "Model", src_user: "Senin verin",
-    lg_curve: "g CO₂/kWh (yeşil = temiz, kahverengi = kirli)", lg_usual: "Alışılmış çalışma", lg_sugg: "Önerilen çalışma", lg_peak: "Puant tarife 17–22", lg_night: "Gece tarifesi 22–06",
-    band_peak: "Puant", band_night: "Gece", lane_usual: "Alışılmış", lane_sugg: "Önerilen",
-    tt_int: "{x} g CO₂/kWh", tt_price: "{x} TL/kWh", tt_mixnone: "Kaynak karışımı yalnızca modelde var.",
-    coal: "Kömür", gas: "Gaz", solar: "Güneş", wind: "Rüzgâr", hydro: "Hidro", other: "Diğer",
-    insight_conflict: "<b>Gizli çatışma:</b> en ucuz saatler (gece) en kirli saatler arasında. En temiz saatler güneşin tepe yaptığı <b>{x}</b> civarı. Gece <b>%{y} daha kirli</b>.",
-    insight_conflict_user: "<b>Gizli çatışma:</b> en ucuz saatler (gece) en kirli saatler arasında. Senin verinde en temiz saatler <b>{x}</b> civarı. Gece <b>%{y} daha kirli</b>.",
-    insight_plain: "En temiz saat: <b>{a}</b> ({ai} g/kWh). En kirli: <b>{b}</b> ({bi} g/kWh). En kirli saat <b>%{y} daha kirli</b>.",
-    upload_csv: "CSV yükle", back_model: "Modele dön",
-    csv_help: "Biçim: saat,gCO2 (0–23) ya da 2026-12-01 13:00,312. Saatler İstanbul saati kabul edilir.",
-    csv_ok: "{n} satır yüklendi, 24 saate ortalandı.", csv_err_empty: "Dosyada geçerli satır bulunamadı.",
-    csv_err_missing: "Eksik saatler: {h}. Dosya 24 saatin hepsini içermeli.",
-    devices: "Cihazların", add_device: "Ekle", remove: "Sil", dev_name: "Cihaz adı",
-    p_washer: "Çamaşır makinesi", p_dishwasher: "Bulaşık makinesi", p_ev: "EV şarjı (7 kW)",
-    p_dryer: "Kurutma makinesi", p_heater: "Termosifon", p_ebike: "E-bisiklet", p_custom: "Özel cihaz",
-    f_kwh: "kWh / çalışma", f_dur: "Süre (sa)", f_week: "Haftada",
-    f_usual: "Alışılmış başlangıç", f_earliest: "En erken başlangıç", f_latest: "En geç bitiş",
+    devices: "Cihazların", devices_d: "Her cihaz için en uygun başlangıç saatini hesaplıyoruz. Bilgileri değiştirmek için cihazın “Cihaz bilgileri” bölümünü aç.",
+    add_title: "Cihaz ekle", add_d: "Listeden seç; değerleri sonra düzenleyebilirsin.", add_device: "Ekle", remove: "Cihazı kaldır", dev_name: "Cihaz adı",
+    p_washer: "Çamaşır makinesi", p_dishwasher: "Bulaşık makinesi", p_ev: "Elektrikli araç şarjı",
+    p_dryer: "Kurutma makinesi", p_heater: "Termosifon", p_ebike: "Elektrikli bisiklet", p_custom: "Diğer cihaz",
+    reco_lbl: "Öneri", reco_lbl_keep: "Öneri", reco_lbl_bad: "Daha ucuz ama daha kirli",
     res_start: "{to}'{loc} başlat", res_instead: "{from} yerine", res_keep: "{from} saatini koru",
     res_same: "Alışılmış saatin bu aralıkta zaten en iyisi.",
     none_winwin: "Bu aralıkta hem daha temiz hem daha ucuz saat yok, İklim modunu dene.",
     co2_up: "Daha ucuz ama yılda {x} CO₂ ekliyor.",
-    window_short: "İzin verilen aralık çalışma süresinden kısa.",
+    window_short: "İzin verilen aralık çalışma süresinden kısa. “En erken başlama” ya da “En geç bitiş” saatini genişlet.",
+    chip_co2_less: "Yılda {x} daha az CO₂", chip_co2_more: "Yılda {x} daha fazla CO₂",
+    chip_tl_less: "Yılda {x} TL tasarruf", chip_tl_more: "Yılda {x} TL daha pahalı", chip_same: "Fark yok",
+    settings: "Cihaz bilgileri", settings_sub: "{kwh} kWh · {dur} sa · haftada {week}",
+    calc: "Ayrıntılı hesap", calc_sub: "Çalışma başına ve yıllık",
+    f_kwh: "Enerji (kWh)", f_kwh_h: "Bir çalışmada harcanan elektrik. Bilmiyorsan varsayılanı bırak.",
+    f_dur: "Süre (saat)", f_dur_h: "Bir çalışma ne kadar sürüyor?",
+    f_week: "Haftada kaç kez?", f_week_h: "Ortalama kullanım sayısı.",
+    f_usual: "Genelde başladığı saat", f_usual_h: "Şu an çoğunlukla ne zaman çalıştırıyorsun?",
+    f_earliest: "En erken başlama", f_earliest_h: "Cihaz bu saatten önce başlamasın.",
+    f_latest: "En geç bitiş", f_latest_h: "Bu saate kadar bitsin. Ertesi sabah da olabilir.",
     th_co2run: "CO₂ / çalışma", th_tlrun: "TL / çalışma", th_co2yr: "CO₂ / yıl", th_tlyr: "TL / yıl",
     row_usual: "Alışılmış", row_sugg: "Önerilen", row_diff: "Fark",
-    export_ics: "Takvime ekle (.ics)", share: "Paylaşım linki", copied: "Link panoya kopyalandı", copy_manual: "Link aşağıda hazır, kopyalayıp paylaş.",
-    ics_none: "Haftada çalışan cihaz yok, eklenecek etkinlik yok.", ics_ok: "Takvim dosyası indirildi",
-    ics_desc: "CleanHour önerisi: {from} yerine {to} başlat. Çalışma başına fark: {co2} CO₂, {tl} TL.",
+    chart_title: "Gün boyu elektrik ne kadar temiz?",
+    chart_d: "Her çubuk o saatte üretilen 1 kWh elektriğin saldığı karbonu gösterir. Yeşil temiz, kahverengi kirli. Ayrıntı için çubukların üzerine gel ya da dokun.",
+    chart_device: "Grafikte göster:", src_model: "Model verisi", src_user: "Senin verin",
+    lg_clean: "Temiz saat", lg_dirty: "Kirli saat", lg_usual: "Şu anki çalışma", lg_sugg: "Önerilen çalışma",
+    axis_y: "g CO₂ / kWh", band_peak: "Puant", band_night: "Gece", band_day: "Gündüz", band_flat: "Tek fiyat", lane_usual: "Şu an", lane_sugg: "Önerilen", cleanest: "En temiz",
+    lvl_clean: "Temiz", lvl_mid: "Orta", lvl_dirty: "Kirli",
+    tt_int: "{x} g CO₂/kWh", tt_price: "{x} TL/kWh", tt_mixnone: "Kaynak karışımı yalnızca model verisinde var.",
+    coal: "Kömür", gas: "Doğalgaz", solar: "Güneş", wind: "Rüzgâr", hydro: "Hidro", other: "Diğer",
+    insight_conflict: "<b>Gizli çatışma:</b> gece elektriği en ucuz, ama aynı zamanda en kirli. En temiz elektrik güneşin en güçlü olduğu <b>{x}</b> civarında. Gece elektriği <b>%{y} daha kirli</b>.",
+    insight_conflict_user: "<b>Gizli çatışma:</b> gece elektriği en ucuz, ama aynı zamanda en kirli. Senin verinde en temiz saatler <b>{x}</b> civarı. Gece elektriği <b>%{y} daha kirli</b>.",
+    insight_plain: "En temiz saat <b>{a}</b> ({ai} g/kWh), en kirli saat <b>{b}</b> ({bi} g/kWh). Aradaki fark <b>%{y}</b>.",
+    csv_q: "Kendi saatlik verin var mı?", upload_csv: "CSV yükle", back_model: "Model verisine dön",
+    csv_help: "Biçim: saat,gCO2 (0–23) ya da 2026-12-01 13:00,312. Saatler İstanbul saati kabul edilir.",
+    csv_ok: "{n} satır yüklendi, 24 saate ortalandı.", csv_err_empty: "Dosyada geçerli satır bulunamadı.",
+    csv_err_missing: "Eksik saatler: {h}. Dosya 24 saatin hepsini içermeli.",
+    prefs: "Tercihler", prefs_d: "Önerilerin neye göre hesaplanacağını seç. Değişiklikler hemen yansır.",
+    mode: "Önceliğin", mode_d: "Saat seçerken neye önem verelim?",
+    mode_winwin: "Kazan-kazan", mode_climate: "İklim", mode_bill: "Fatura",
+    mode_winwin_d: "Yalnızca hem daha temiz hem daha ucuz saatler önerilir.",
+    mode_climate_d: "En düşük karbon salımı; fiyat ikinci planda.",
+    mode_bill_d: "En ucuz saat; karbon salımı artabilir.", recommended: "Önerilen",
+    tariff: "Elektrik tarifen", tariff_d: "Faturandaki birim fiyatları gir (TL/kWh). Emin değilsen varsayılanlar ortalama değerlerdir.",
+    tariff_tou: "Üç zamanlı", tariff_flat: "Tek zamanlı",
+    t_day: "Gündüz 06–17", t_peak: "Puant 17–22", t_night: "Gece 22–06", t_flat: "Birim fiyat",
+    season: "Mevsim", season_hint: "Güneş ve talep mevsime göre değişir. Bugünün ayına göre seçildi.",
+    winter: "Kış", spring: "İlkbahar", summer: "Yaz", autumn: "Sonbahar",
+    scale_title: "Daha çok ev bunu yapsaydı", scale_d: "Senin sonucunu daha çok haneyle çarparak toplu etkiyi gösterir.",
+    households: "Hane sayısı",
+    ch_me: "Sadece ben", ch_nb: "Bir mahalle · 1.000", ch_rize: "Rize · ~120.000", ch_tr1: "Türkiye'nin %1'i · 442.000", ch_all: "Tüm Türkiye · 44,2 milyon",
+    scale_t: "{x} t CO₂", scale_s: "yılda önlenir. Bu, yaklaşık {t} ağacın bir yılda emdiği karbona eşit.",
+    scale_t_more: "+{x} t CO₂", scale_s_more: "yılda DAHA FAZLA salınır. Önceliği İklim ya da Kazan-kazan yap.",
+    export_ics: "Takvime ekle", share: "Paylaş", copied: "Link panoya kopyalandı", copy_manual: "Link aşağıda hazır, kopyalayıp paylaşabilirsin.",
+    ics_none: "Haftada çalışan cihaz yok, eklenecek etkinlik yok.", ics_ok: "Takvim dosyası indirildi. Açınca takvimine eklenir.",
+    ics_desc: "{brand} önerisi: {from} yerine {to} başlat. Çalışma başına fark: {co2} CO₂, {tl} TL.",
     loaded_link: "Paylaşılan linkteki ayarlar yüklendi", bad_link: "Paylaşılan link okunamadı",
-    scale_title: "Daha çok ev bunu yapsaydı", households: "Hane sayısı",
-    ch_me: "Sadece ben · 1", ch_nb: "Mahalle · 1.000", ch_rize: "Rize · ~120.000", ch_tr1: "Türkiye'nin %1'i · 442.000", ch_all: "Tüm 44,2 milyon hane",
-    scale_t: "{x} t CO₂", scale_s: "mevcut ayarlarla yılda önlenir (≈ {t} ağaç).",
-    scale_t_more: "+{x} t CO₂", scale_s_more: "mevcut ayarlarla yılda DAHA FAZLA. İklim ya da Kazan-kazan moduna geç.",
-    how_title: "Nasıl çalışır",
-    how_idea_h: "Fikir",
-    how_idea: "Türkiye'nin elektriği kömür, gaz, hidro, rüzgâr ve güneşin karışımından gelir ve bu karışım gün içinde değişir. Öğle saatlerinde güneş şebekenin karbon yoğunluğunu düşürür. Gece ve akşam puantında yükü daha çok kömür ve gaz taşır. Çamaşır makinesi, bulaşık makinesi ya da EV şarj cihazı genelde ne zaman çalıştığını umursamaz. CleanHour, izin verdiğin aralıkta aynı kWh'in en az CO₂'ye yol açtığı saati bulur ve bunun bir yılda neye denk geldiğini gösterir.",
-    how_model_h: "Şebeke modeli",
-    how_model: "Sayfaya gömülü, her mevsimin ortalama bir gününü (24 saat, Europe/Istanbul) temsil eden sabit bir model:",
-    how_model_list: "<li>Talep: her mevsim için saatlik profil (30–54 GW).</li><li>Güneş: 28 GW kurulu güç, doğuş ile batış arasında sinüs eğrisi, her saat 6 alt adımla ortalanır.</li><li>Rüzgâr: mevsim ortalaması × (1 + 0,22·sin(2π(h−11)/24)).</li><li>Diğer yenilenebilir (jeotermal, biyokütle): sabit 2,4 GW.</li><li>Hidro net yükü takip eder: ağırlık = (residual / ortalama residual)^1,6, mevsim ortalamasına ölçeklenir.</li><li>Kalan fosil yük F: kömür = clamp(0,6·F, 10, 15,5) GW, gaz = max(1,5, F − kömür) GW.</li><li>Emisyon faktörleri (gCO₂e/kWh): kömür 980, gaz 420, diğer 200, güneş 40, hidro 24, rüzgâr 12.</li><li>Yoğunluk = toplam emisyon / toplam üretim, saat ortaları arasında doğrusal enterpolasyon.</li>",
-    how_model_check: "Kontrol: modelin yıllık ortalaması <b>{avg} g CO₂e/kWh</b>, kömür payı <b>%{coal}</b>. Türkiye için raporlanan değerlere yakın.",
+    faq: "Sık sorulan sorular", faq_d: "Hesabın nasıl yapıldığı, verilerin kaynağı ve sınırlamalar.",
+    q_how: "Bu araç nasıl çalışıyor?",
+    a_how: "<p>Türkiye'nin elektriği kömür, doğalgaz, hidro, rüzgâr ve güneşten gelir ve bu karışım gün içinde değişir. Öğle saatlerinde güneş devreye girdiği için şebeke daha temizdir. Gece ve akşam saatlerinde yükü daha çok kömür ve doğalgaz taşır.</p><p>Çamaşır makinesi gibi pek çok cihaz için ne zaman çalıştığı fark etmez. Araç, izin verdiğin saat aralığındaki tüm başlangıç saatlerini 15 dakikalık adımlarla dener ve seçtiğin önceliğe göre en iyisini önerir. Yıllık değer, çalışma başına farkın haftalık kullanım × 52 ile çarpılmasıyla bulunur.</p>",
+    q_modes: "Öncelikler arasındaki fark ne?",
+    a_modes: "<ul><li><b>Kazan-kazan:</b> yalnızca alışılmış saatinden hem daha temiz hem daha ucuz olan saatlere bakar. Böyle bir saat yoksa alışılmış saatini korur.</li><li><b>İklim:</b> fiyata bakmadan en düşük karbonlu saati seçer.</li><li><b>Fatura:</b> en ucuz saati seçer. Bu genelde gece olur; gece elektriği daha kirli olduğu için karbon salımı artabilir. Bu durumda sonuç kırmızıyla gösterilir.</li></ul>",
+    q_acc: "Sonuçlar ne kadar kesin?",
+    a_acc: "<ul><li>Şebeke verisi, her mevsimin tipik bir gününü temsil eden bir modeldir; canlı veri değildir. Gerçek saatlik veri için CSV yükleyebilirsin.</li><li>Hesapta şebekenin <b>ortalama</b> karbon yoğunluğu kullanılır. Fazladan tüketime gerçekte yanıt veren santral genelde doğalgazdır, bu yüzden gerçek tasarruf biraz daha düşük olabilir.</li><li>Tarife değerleri tahminidir; kendi faturanla güncelleyebilirsin.</li><li>Araç ve ağaç eşdeğerleri kabadır (0,17 kg CO₂/km, ağaç başına yılda ~21 kg CO₂).</li></ul>",
+    q_data: "Veriler nereden geliyor?",
+    a_data: "<ul><li>Ember, Türkiye Elektrik Görünümü 2026 (üretim karışımı, kömür payı)</li><li>Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), 2025 kurulu güç verileri</li><li>TEİAŞ, saatlik yük verileri (talep profili)</li><li>EPDK, ~44,2 milyon elektrik abonesi</li><li>IPCC AR5, yaşam döngüsü emisyon faktörleri</li></ul><p>Verileriniz cihazınızda kalır; hiçbir bilgi sunucuya gönderilmez.</p>",
+    q_tech: "Teknik ayrıntılar: şebeke modeli",
+    a_tech_intro: "Her mevsimin ortalama bir günü, 24 saat (Europe/Istanbul):",
+    a_tech_list: "<li>Talep: mevsime göre saatlik profil (30–54 GW).</li><li>Güneş: 28 GW kurulu güç, doğuş–batış arası sinüs eğrisi, her saat 6 alt adımla ortalanır.</li><li>Rüzgâr: mevsim ortalaması × (1 + 0,22·sin(2π(h−11)/24)).</li><li>Diğer yenilenebilir (jeotermal, biyokütle): sabit 2,4 GW.</li><li>Hidro net yükü takip eder: ağırlık = (net yük / ortalama net yük)^1,6.</li><li>Kalan fosil yük F: kömür = clamp(0,6·F, 10, 15,5) GW, doğalgaz = max(1,5, F − kömür) GW.</li><li>Emisyon faktörleri (gCO₂e/kWh): kömür 980, doğalgaz 420, diğer 200, güneş 40, hidro 24, rüzgâr 12.</li><li>Yoğunluk = toplam emisyon / toplam üretim; saatler arası doğrusal enterpolasyon. CO₂ ve maliyet 5 dakikalık adımlarla hesaplanır.</li>",
+    a_tech_check: "Modelin yıllık ortalaması <b>{avg} g CO₂e/kWh</b>, kömür payı <b>%{coal}</b>.",
     th_season: "Mevsim", th_cf: "Güneş tepe KF", th_sun: "Doğuş–batış", th_wind: "Rüzgâr (GW)", th_hydro: "Hidro (GW)", th_mean: "Ort. g/kWh", th_range: "En temiz–en kirli",
-    how_opt_h: "Optimizasyon",
-    how_opt: "CleanHour her cihaz için izin verilen aralıktaki tüm başlangıç saatlerini 15 dakikalık adımlarla dener (aralık gece yarısını aşabilir). CO₂ ve maliyet 5 dakikalık adımlarla integre edilir. <b>İklim</b> en düşük CO₂'yi seçer. <b>Kazan-kazan</b> yalnızca CO₂ ve maliyette alışılmış saatten kötü olmayan saatlere bakar ve co2/co2_alışılmış + tl/tl_alışılmış değeri en küçük olanı seçer. <b>Fatura</b> en ucuz saati seçer, CO₂ artarsa kırmızıyla gösterir. Yıllık değer = çalışma başına fark × haftalık çalışma × 52.",
-    how_lim_h: "Sınırlamalar",
-    how_lim: "<li>Şebeke modeli mevsim başına tipik bir gündür, canlı veri değildir. Gerçek saatlik yoğunluklar için CSV yükleyebilirsin.</li><li><b>Ortalama</b> yoğunluk kullanılır. Fazladan bir kWh'e gerçekte yanıt veren santral (marjinal santral) genelde gazdır, bu yüzden gerçek tasarruf daha düşük olabilir.</li><li>Tarife değerleri tahminidir. Faturana göre düzenle.</li><li>Araç km'si ve ağaç eşdeğerleri kabadır (0,17 kg CO₂/km, ağaç başına yılda ~21 kg CO₂).</li>",
-    how_src_h: "Kaynaklar",
-    how_src: "<li>Ember, Türkiye Elektrik Görünümü 2026 (üretim karışımı, kömür payı).</li><li>Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), 2025 kurulu güç verileri.</li><li>TEİAŞ, saatlik yük verileri (talep profili şekli).</li><li>EPDK, ~44,2 milyon elektrik abonesi (hane).</li><li>IPCC AR5, yaşam döngüsü emisyon faktörleri.</li>",
-    footer: "CleanHour · Green Shift Hacks 2026 için yapıldı · şebeke değerleri canlı veri değil, modeldir · MIT lisansı."
+    foot_l: "© {y} {brand}. Hesaplamalar tahminidir; şebeke verisi model tabanlıdır.", foot_help: "Yardım ve iletişim", powered: "CleanHour altyapısıyla"
+  },
+  en: {
+    lang_switch: "Türkçe", lang_label: "Türkçeye geç",
+    hero_title: "Use electricity when it is cleanest",
+    hero_lead: "Shift appliances such as your washing machine, dishwasher or car charger by a few hours to cut both carbon emissions and your bill.",
+    step1: "Check your appliances", step2: "See the suggested time", step3: "Add it to your calendar",
+    sum_both: "Using the suggested times avoids <b>{co2}</b> of CO₂ a year and saves you <b>{tl}</b>.",
+    sum_co2_cost: "Using the suggested times avoids <b>{co2}</b> of CO₂ a year; your bill goes up by <b>{tl}</b>.",
+    sum_co2_only: "Using the suggested times avoids <b>{co2}</b> of CO₂ a year.",
+    sum_worse: "These settings save you <b>{tl}</b> a year but add <b>{co2}</b> of CO₂. For a cleaner result, set your priority to <a href=\"#prefs\">Win-win</a>.",
+    sum_none: "Your appliances already run at the best times. Well done!",
+    sum_meta: "{mode} priority · {season} · <a href=\"#prefs\">Change</a>",
+    kpi_co2: "CO₂ avoided per year", kpi_co2_bad: "Extra CO₂ per year", kpi_co2_more: "MORE CO₂", kpi_co2_s: "{p} kg → {q} kg",
+    kpi_co2_x: "Carbon dioxide that never reaches the air.",
+    kpi_pct: "Cut in appliance emissions", kpi_pct_bad: "Change in appliance emissions", pct: "{x}%", pct_more: "+{x}% more",
+    kpi_pct_x: "Compared with these appliances' yearly total.",
+    kpi_bill: "Yearly bill change", bill_save: "saved", bill_more: "more", bill_same: "No change",
+    kpi_bill_x: "Estimated with your chosen tariff.",
+    kpi_eq: "Equivalent to", eq_km: "{x} km", eq_km_s: "of driving · ≈ {t} trees/year", eq_none: "–", eq_none_s: "Nothing saved in this mode",
+    kpi_eq_x: "The same emissions as a car driving this far.",
+    kpi_note: "Yearly totals for {n} appliances · {mode} mode · {season} · {src}",
+    devices: "Your appliances", devices_d: "We work out the best start time for each appliance. Open “Appliance details” to change its values.",
+    add_title: "Add an appliance", add_d: "Pick from the list; you can edit the values afterwards.", add_device: "Add", remove: "Remove appliance", dev_name: "Appliance name",
+    p_washer: "Washing machine", p_dishwasher: "Dishwasher", p_ev: "Electric car charging",
+    p_dryer: "Tumble dryer", p_heater: "Electric water heater", p_ebike: "E-bike", p_custom: "Other appliance",
+    reco_lbl: "Suggestion", reco_lbl_keep: "Suggestion", reco_lbl_bad: "Cheaper but dirtier",
+    res_start: "Start at {to}", res_instead: "instead of {from}", res_keep: "Keep {from}",
+    res_same: "Your usual time is already the best in this window.",
+    none_winwin: "No hour in this window is both cleaner and cheaper. Try Climate mode.",
+    co2_up: "Cheaper, but adds {x} CO₂ per year.",
+    window_short: "The allowed window is shorter than the run time. Widen “Earliest start” or “Latest finish”.",
+    chip_co2_less: "{x} less CO₂ a year", chip_co2_more: "{x} more CO₂ a year",
+    chip_tl_less: "{x} TL saved a year", chip_tl_more: "{x} TL more a year", chip_same: "No difference",
+    settings: "Appliance details", settings_sub: "{kwh} kWh · {dur} h · {week}× a week",
+    calc: "Detailed calculation", calc_sub: "Per run and per year",
+    f_kwh: "Energy (kWh)", f_kwh_h: "Electricity used per run. Leave the default if unsure.",
+    f_dur: "Duration (hours)", f_dur_h: "How long does one run take?",
+    f_week: "Times per week", f_week_h: "Average number of runs.",
+    f_usual: "Usual start time", f_usual_h: "When do you usually start it today?",
+    f_earliest: "Earliest start", f_earliest_h: "It should not start before this time.",
+    f_latest: "Latest finish", f_latest_h: "It should be done by this time. Can be the next morning.",
+    th_co2run: "CO₂ / run", th_tlrun: "TL / run", th_co2yr: "CO₂ / year", th_tlyr: "TL / year",
+    row_usual: "Usual", row_sugg: "Suggested", row_diff: "Difference",
+    chart_title: "How clean is electricity through the day?",
+    chart_d: "Each bar shows the carbon released for 1 kWh of electricity in that hour. Green is clean, brown is dirty. Hover or tap a bar for details.",
+    chart_device: "Show on chart:", src_model: "Model data", src_user: "Your data",
+    lg_clean: "Clean hour", lg_dirty: "Dirty hour", lg_usual: "Current run", lg_sugg: "Suggested run",
+    axis_y: "g CO₂ / kWh", band_peak: "Peak", band_night: "Night", band_day: "Day", band_flat: "Single rate", lane_usual: "Now", lane_sugg: "Suggested", cleanest: "Cleanest",
+    lvl_clean: "Clean", lvl_mid: "Medium", lvl_dirty: "Dirty",
+    tt_int: "{x} g CO₂/kWh", tt_price: "{x} TL/kWh", tt_mixnone: "Source mix is only available for model data.",
+    coal: "Coal", gas: "Natural gas", solar: "Solar", wind: "Wind", hydro: "Hydro", other: "Other",
+    insight_conflict: "<b>Hidden conflict:</b> night electricity is the cheapest, but also the dirtiest. The cleanest electricity is around <b>{x}</b>, when solar is strongest. Night power is <b>{y}% dirtier</b>.",
+    insight_conflict_user: "<b>Hidden conflict:</b> night electricity is the cheapest, but also the dirtiest. In your data the cleanest hours are around <b>{x}</b>. Night power is <b>{y}% dirtier</b>.",
+    insight_plain: "Cleanest hour <b>{a}</b> ({ai} g/kWh), dirtiest hour <b>{b}</b> ({bi} g/kWh). The difference is <b>{y}%</b>.",
+    csv_q: "Have your own hourly data?", upload_csv: "Upload CSV", back_model: "Back to model data",
+    csv_help: "Format: hour,gCO2 (0–23) or 2026-12-01 13:00,312. Hours are read as Istanbul time.",
+    csv_ok: "Loaded {n} rows, averaged into 24 hours.", csv_err_empty: "No valid rows found in the file.",
+    csv_err_missing: "Missing hours: {h}. The file must cover all 24 hours.",
+    prefs: "Preferences", prefs_d: "Choose what the suggestions are based on. Changes apply instantly.",
+    mode: "Your priority", mode_d: "What matters most when we pick a time?",
+    mode_winwin: "Win-win", mode_climate: "Climate", mode_bill: "Bill",
+    mode_winwin_d: "Only times that are both cleaner and cheaper.",
+    mode_climate_d: "Lowest carbon; price comes second.",
+    mode_bill_d: "Cheapest time; emissions may go up.", recommended: "Recommended",
+    tariff: "Your electricity tariff", tariff_d: "Enter the unit prices from your bill (TL/kWh). If unsure, the defaults are typical values.",
+    tariff_tou: "Three-time", tariff_flat: "Single-rate",
+    t_day: "Day 06–17", t_peak: "Peak 17–22", t_night: "Night 22–06", t_flat: "Unit price",
+    season: "Season", season_hint: "Sunshine and demand change with the season. Picked from today's month.",
+    winter: "Winter", spring: "Spring", summer: "Summer", autumn: "Autumn",
+    scale_title: "If more homes did this", scale_d: "Multiplies your result by more households to show the combined effect.",
+    households: "Households",
+    ch_me: "Just me", ch_nb: "A neighbourhood · 1,000", ch_rize: "Rize · ~120,000", ch_tr1: "1% of Türkiye · 442,000", ch_all: "All of Türkiye · 44.2 M",
+    scale_t: "{x} t CO₂", scale_s: "avoided per year. That is about what {t} trees absorb in a year.",
+    scale_t_more: "+{x} t CO₂", scale_s_more: "MORE per year. Set your priority to Climate or Win-win.",
+    export_ics: "Add to calendar", share: "Share", copied: "Link copied to clipboard", copy_manual: "The link is ready below. Copy it to share.",
+    ics_none: "No appliance runs in a week, so there is nothing to add.", ics_ok: "Calendar file downloaded. Open it to add the events.",
+    ics_desc: "{brand} suggestion: start at {to} instead of {from}. Change per run: {co2} CO₂, {tl} TL.",
+    loaded_link: "Loaded settings from the shared link", bad_link: "Could not read the shared link",
+    faq: "Frequently asked questions", faq_d: "How the numbers are calculated, where the data comes from, and the limits.",
+    q_how: "How does CleanHour work?",
+    a_how: "<p>Türkiye's electricity comes from coal, natural gas, hydro, wind and solar, and the mix changes through the day. Around midday solar makes the grid cleaner. In the evening and at night, coal and gas carry more of the load.</p><p>For many appliances it does not matter when they run. The tool tries every start time in the window you allow, in 15-minute steps, and suggests the best one for your priority. The yearly value is the difference per run × runs per week × 52.</p>",
+    q_modes: "What is the difference between the priorities?",
+    a_modes: "<ul><li><b>Win-win:</b> only considers times that are both cleaner and cheaper than your usual time. If there is none, it keeps your usual time.</li><li><b>Climate:</b> picks the lowest-carbon time, whatever the price.</li><li><b>Bill:</b> picks the cheapest time. That is usually at night, when power is dirtier, so emissions can go up. The result is then shown in red.</li></ul>",
+    q_acc: "How accurate are the results?",
+    a_acc: "<ul><li>The grid data is a model of a typical day per season, not live data. Upload a CSV for real hourly data.</li><li>It uses the grid's <b>average</b> carbon intensity. The plant that actually responds to extra demand is usually gas, so real savings may be a little lower.</li><li>Tariff values are estimates; update them from your own bill.</li><li>Car and tree equivalents are rough (0.17 kg CO₂/km, ~21 kg CO₂ per tree per year).</li></ul>",
+    q_data: "Where does the data come from?",
+    a_data: "<ul><li>Ember, Türkiye Electricity Outlook 2026 (generation mix, coal share)</li><li>Ministry of Energy and Natural Resources (ETKB), 2025 installed capacity</li><li>TEİAŞ, hourly load data (demand profile)</li><li>EPDK, ~44.2 million electricity subscribers</li><li>IPCC AR5, life-cycle emission factors</li></ul><p>Your data stays on your device; nothing is sent to a server.</p>",
+    q_tech: "Technical details: the grid model",
+    a_tech_intro: "An average day per season, 24 hours (Europe/Istanbul):",
+    a_tech_list: "<li>Demand: hourly profile per season (30–54 GW).</li><li>Solar: 28 GW installed, a sine curve between sunrise and sunset, each hour averaged over 6 sub-steps.</li><li>Wind: seasonal mean × (1 + 0.22·sin(2π(h−11)/24)).</li><li>Other renewables (geothermal, biomass): flat 2.4 GW.</li><li>Hydro follows net load: weight = (net load / mean net load)^1.6.</li><li>Remaining fossil load F: coal = clamp(0.6·F, 10, 15.5) GW, gas = max(1.5, F − coal) GW.</li><li>Emission factors (gCO₂e/kWh): coal 980, gas 420, other 200, solar 40, hydro 24, wind 12.</li><li>Intensity = total emissions / total generation, linear between hour midpoints. CO₂ and cost are integrated in 5-minute steps.</li>",
+    a_tech_check: "The model's annual average is <b>{avg} g CO₂e/kWh</b> with a coal share of <b>{coal}%</b>.",
+    th_season: "Season", th_cf: "Solar peak CF", th_sun: "Sunrise–sunset", th_wind: "Wind (GW)", th_hydro: "Hydro (GW)", th_mean: "Mean g/kWh", th_range: "Cleanest–dirtiest",
+    foot_l: "© {y} {brand}. Figures are estimates; grid data is model-based.", foot_help: "Help and contact", powered: "Powered by CleanHour"
   }
 };
 
@@ -436,20 +611,31 @@ const PRESETS = {
   ebike:     {kwh:.5, dur:3,   week:3, usual:'19:00', earliest:'09:00', latest:'07:00'},
   custom:    {kwh:1,  dur:1,   week:3, usual:'19:00', earliest:'07:00', latest:'23:00'}
 };
+const ICONS = {
+  washer:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.2"/><path d="M7.5 6.5h2"/>',
+  dishwasher:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 8h16M8.5 12v5M12 12v5M15.5 12v5"/>',
+  ev:'<path d="M13 2 4.5 13.5h6.5L10 22l8.5-11.5H12z"/>',
+  dryer:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.2"/><path d="M10 13c.7-.8 1.3.8 2 0s1.3.8 2 0"/>',
+  heater:'<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/>',
+  ebike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9 8.5 6H6.5"/>',
+  custom:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>'
+};
+const icon = (type, size=20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[type]||ICONS.custom}</svg>`;
 const HH_CHIPS = [['ch_me',1],['ch_nb',1000],['ch_rize',120000],['ch_tr1',442000],['ch_all',44200000]];
 const STORE_KEY = 'cleanhour:v1';
 function seasonFromMonth(m){ return [0,1,11].includes(m)?'winter':m<=4?'spring':m<=7?'summer':'autumn'; }
 let uid = 1;
 function makeDevice(type, over){ return {id:uid++, type, name:'', ...PRESETS[type], ...(over||{})}; }
 const state = {
-  lang: (navigator.language||'en').toLowerCase().startsWith('tr') ? 'tr' : 'en',
+  lang: BRAND.defaultLang || ((navigator.language||'en').toLowerCase().startsWith('tr') ? 'tr' : 'en'),
   season: seasonFromMonth(new Date().getMonth()),
   mode: 'winwin',
-  tariff: {type:'tou', day:3.00, peak:4.50, night:1.85, flat:2.95},
-  devices: [makeDevice('washer'), makeDevice('dishwasher'), makeDevice('ev')],
-  households: 442000,
-  csv: null,          // 24 user-supplied hourly intensities, or null
-  sel: null           // device id shown on the chart
+  tariff: {...BRAND.tariff},
+  devices: BRAND.devices.filter(k=>PRESETS[k]).map(k=>makeDevice(k)),
+  households: BRAND.households,
+  csv: null,
+  sel: null,
+  open: new Set()        // ids of appliances whose details panel is open
 };
 
 /* =====================================================================
@@ -471,7 +657,6 @@ function fmtMass(g, signed=false){
   const f = signed ? fmtSigned : fmt;
   return Math.abs(g) >= 1000 ? f(g/1000, 2)+' kg' : f(g, 0)+' g';
 }
-/* Picks a sensible number of decimals for a positive magnitude. */
 function fmtAuto(x){ const a = Math.abs(x); return fmt(x, a>=100?0:a>=10?1:2); }
 const toMin = s=>{ const m = /^(\d{1,2}):(\d{2})/.exec(s||''); return m && +m[1]<24 && +m[2]<60 ? (+m[1])*60 + (+m[2]) : NaN; };
 const hhmm = m=>{ m = ((Math.round(m)%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
@@ -485,13 +670,15 @@ function trLoc(m){
   return n%10 ? units[n%10] : tens[n/10];
 }
 let toastTimer;
-function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('on'), 2600); }
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('on'), 2800); }
+/* Colour for an intensity value: green (clean) → amber → brown (dirty). */
+function mixHex(a,b,f){ const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)); const A=p(a),B=p(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join(''); }
+function levelColor(f){ f = Math.max(0,Math.min(1,f)); return f<.5 ? mixHex('#2f8f5b','#d2a23a',f*2) : mixHex('#d2a23a','#8a5a2b',(f-.5)*2); }
 
 /* =====================================================================
    5. INTENSITY, PRICE, OPTIMISATION
    ===================================================================== */
 function hourly(){ return state.csv || MODEL[state.season].map(r=>r.intensity); }
-/* Intensity at time th (hours): linear interpolation between hour midpoints. */
 function intensityAt(th, arr){
   arr = arr || hourly();
   const x = th - .5, i = Math.floor(x), f = x - i;
@@ -504,7 +691,6 @@ function priceAt(th){
   const h = ((Math.floor(th)%24)+24)%24;
   return (h>=6 && h<17) ? T.day : (h>=17 && h<22) ? T.peak : T.night;
 }
-/* CO₂ (g) and cost (TL) of one run starting at startMin, integrated in 5-minute steps. */
 function runStats(startMin, dev, arr){
   const durMin = dev.dur*60;
   const steps = Math.max(1, Math.round(durMin/5));
@@ -613,63 +799,93 @@ function shareURL(){ return location.href.split('#')[0] + '#s=' + b64encode(seri
 /* =====================================================================
    7. RENDERING
    ===================================================================== */
+function applyBrand(){
+  document.documentElement.style.setProperty('--brand', BRAND.color);
+  document.title = BRAND.name;
+  $('#brandName').textContent = BRAND.name;
+  $('#brandLogo').innerHTML = BRAND.logo
+    ? `<img src="${esc(BRAND.logo)}" alt="">`
+    : '<svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v11l7 4" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>';
+  $('#brandLink').href = BRAND.homeUrl || '#';
+}
 function renderAll(){
   document.documentElement.lang = state.lang;
   document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent = t(el.dataset.i18n));
-  document.querySelectorAll('[data-i18n-html]').forEach(el=>el.innerHTML = t(el.dataset.i18nHtml));
   $('#langBtn').textContent = t('lang_switch');
   $('#langBtn').setAttribute('aria-label', t('lang_label'));
   $('#seasonSeg').innerHTML = SEASONS.map(s=>`<button type="button" data-season="${s}" aria-pressed="${s===state.season}">${t(s)}</button>`).join('');
-  $('#modeSeg').innerHTML = ['climate','winwin','bill'].map(m=>`<button type="button" data-mode="${m}" aria-pressed="${m===state.mode}">${t('mode_'+m)}</button>`).join('');
-  $('#modeHint').textContent = t('mode_'+state.mode+'_d');
+  $('#modeOpts').innerHTML = ['winwin','climate','bill'].map(m=>`<button type="button" class="opt" data-mode="${m}" aria-pressed="${m===state.mode}"><b>${t('mode_'+m)}${m==='winwin'?`<span class="rec">${t('recommended')}</span>`:''}</b><span>${t('mode_'+m+'_d')}</span></button>`).join('');
   $('#tariffSeg').innerHTML = ['tou','flat'].map(m=>`<button type="button" data-tariff="${m}" aria-pressed="${m===state.tariff.type}">${t('tariff_'+m)}</button>`).join('');
   const T = state.tariff;
   const fields = T.type==='tou' ? ['day','peak','night'] : ['flat'];
-  $('#tariffInputs').innerHTML = fields.map(k=>`<label class="f">${t('t_'+k)}<input type="number" min="0" step="0.05" data-tkey="${k}" value="${T[k]}"></label>`).join('');
-  $('#presetSel').innerHTML = Object.keys(PRESETS).map(k=>`<option value="${k}">${t('p_'+k)}</option>`).join('');
-  $('#presetSel').setAttribute('aria-label', t('add_device'));
+  $('#tariffInputs').innerHTML = fields.map(k=>`<label class="field"><span class="fl">${t('t_'+k)}</span><input type="number" min="0" step="0.05" data-tkey="${k}" value="${T[k]}"></label>`).join('');
   $('#hh').value = state.households;
+  const y = new Date().getFullYear();
+  $('#footL').textContent = t('foot_l',{y, brand:BRAND.name});
+  $('#footR').innerHTML = [BRAND.supportUrl ? `<a href="${esc(BRAND.supportUrl)}">${t('foot_help')}</a>` : '', (BRAND.poweredBy && BRAND.name!=='CleanHour') ? t('powered') : ''].filter(Boolean).join(' · ');
   renderHow();
   renderDevices();
 }
+function field(d, key, attrs){
+  return `<label class="field"><span class="fl">${t('f_'+key)}</span><input ${attrs} data-field="${key}" value="${esc(d[key])}"><span class="fh">${t('f_'+key+'_h')}</span></label>`;
+}
 function renderDevices(){
   if(!state.devices.some(d=>d.id===state.sel)) state.sel = state.devices.length ? state.devices[0].id : null;
-  $('#devices').innerHTML = state.devices.map(d=>`
+  const cards = state.devices.map(d=>`
     <article class="card dev${d.id===state.sel?' selected':''}" data-id="${d.id}">
       <div class="dev-head">
+        <span class="dev-ico">${icon(d.type)}</span>
         <input type="text" data-field="name" value="${esc(devName(d))}" aria-label="${esc(t('dev_name'))}" maxlength="40">
-        <button type="button" data-remove="${d.id}">${t('remove')}</button>
+        <button type="button" class="icon" data-remove="${d.id}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <div class="dev-inputs">
-        <label class="f">${t('f_kwh')}<input type="number" data-field="kwh" min="0.05" step="0.1" value="${d.kwh}"></label>
-        <label class="f">${t('f_dur')}<input type="number" data-field="dur" min="0.25" max="23" step="0.25" value="${d.dur}"></label>
-        <label class="f">${t('f_week')}<input type="number" data-field="week" min="0" max="21" step="1" value="${d.week}"></label>
-        <label class="f">${t('f_usual')}<input type="time" data-field="usual" step="300" value="${d.usual}"></label>
-        <label class="f">${t('f_earliest')}<input type="time" data-field="earliest" step="300" value="${d.earliest}"></label>
-        <label class="f">${t('f_latest')}<input type="time" data-field="latest" step="300" value="${d.latest}"></label>
-      </div>
-      <div class="dev-result"></div>
+      <div class="dev-reco"></div>
+      <details class="fold settings"${state.open.has(d.id)?' open':''}>
+        <summary>${t('settings')}<span class="sub" data-sub></span></summary>
+        <div class="fields">
+          ${field(d,'kwh','type="number" min="0.05" step="0.1"')}
+          ${field(d,'dur','type="number" min="0.25" max="23" step="0.25"')}
+          ${field(d,'week','type="number" min="0" max="21" step="1"')}
+          ${field(d,'usual','type="time" step="300"')}
+          ${field(d,'earliest','type="time" step="300"')}
+          ${field(d,'latest','type="time" step="300"')}
+        </div>
+      </details>
+      <details class="fold calc"><summary>${t('calc')}<span class="sub">${t('calc_sub')}</span></summary><div class="dev-calc"></div></details>
     </article>`).join('');
+  const add = `<div class="card add-card"><h3>${t('add_title')}</h3><p class="hint" style="margin:0">${t('add_d')}</p>
+      <div class="add-row"><select id="presetSel" aria-label="${esc(t('add_title'))}">${Object.keys(PRESETS).map(k=>`<option value="${k}">${t('p_'+k)}</option>`).join('')}</select>
+      <button class="primary" id="addBtn" type="button">${t('add_device')}</button></div></div>`;
+  $('#devices').innerHTML = cards + add;
   recompute();
 }
-function resultHTML(d, r){
+function recoHTML(d, r){
   const a = annual(d, r);
-  const dRun = {co2: r.best.co2 - r.usual.co2, tl: r.best.tl - r.usual.tl};
   const dYr = {co2: a.co2b - a.co2u, tl: a.tlb - a.tlu};
   const moved = r.best !== r.usual;
-  const co2Up = dRun.co2 > 1e-6;
+  const co2Up = dYr.co2 > 1e-6 || (r.best.co2 - r.usual.co2) > 1e-6;
   const cls = co2Up ? 'bad' : moved ? '' : 'neutral';
-  const head = moved
-    ? `${t('res_start',{to:hhmm(r.best.start), loc:trLoc(r.best.start)})} <small>(${t('res_instead',{from:hhmm(r.usual.start)})})</small>`
+  const when = moved
+    ? `${t('res_start',{to:hhmm(r.best.start), loc:trLoc(r.best.start)})}<small>(${t('res_instead',{from:hhmm(r.usual.start)})})</small>`
     : t('res_keep',{from:hhmm(r.usual.start)});
+  const chips = [];
+  if(moved){
+    const kg = Math.abs(dYr.co2)/1000, tl = Math.abs(dYr.tl);
+    if(kg >= .05) chips.push(dYr.co2 < 0 ? `<span class="chip">${t('chip_co2_less',{x:fmtAuto(kg)+' kg'})}</span>` : `<span class="chip red">${t('chip_co2_more',{x:fmtAuto(kg)+' kg'})}</span>`);
+    if(tl >= .5) chips.push(dYr.tl < 0 ? `<span class="chip">${t('chip_tl_less',{x:fmt(tl,0)})}</span>` : `<span class="chip red">${t('chip_tl_more',{x:fmt(tl,0)})}</span>`);
+  }
   let msg = '';
   if(r.short) msg = `<p class="msg red">${t('window_short')}</p>`;
   else if(r.none) msg = `<p class="msg">${t('none_winwin')}</p>`;
   else if(r.same) msg = `<p class="msg">${t('res_same')}</p>`;
   if(co2Up) msg += `<p class="msg red">${t('co2_up',{x:fmtMass(dYr.co2,true)})}</p>`;
+  return `<div class="reco ${cls}"><div class="lbl">${t(co2Up?'reco_lbl_bad':'reco_lbl')}</div><div class="when">${when}</div>${chips.length?`<div class="chips">${chips.join('')}</div>`:''}${msg}</div>`;
+}
+function calcHTML(d, r){
+  const a = annual(d, r);
+  const dRun = {co2: r.best.co2 - r.usual.co2, tl: r.best.tl - r.usual.tl};
+  const dYr = {co2: a.co2b - a.co2u, tl: a.tlb - a.tlu};
   const c = v => v < -1e-6 ? 'pos' : v > 1e-6 ? 'neg' : '';
-  return `<div class="result ${cls}"><div class="when">${head}</div>${msg}</div>
-  <div class="tbl-wrap"><table class="t">
+  return `<div class="tbl-wrap"><table class="t">
     <thead><tr><th></th><th>${t('th_co2run')}</th><th>${t('th_tlrun')}</th><th>${t('th_co2yr')}</th><th>${t('th_tlyr')}</th></tr></thead>
     <tbody>
       <tr><td>${t('row_usual')}</td><td>${fmtMass(r.usual.co2)}</td><td>${fmt(r.usual.tl,2)}</td><td>${fmt(a.co2u/1000,1)} kg</td><td>${fmt(a.tlu,0)}</td></tr>
@@ -684,11 +900,27 @@ function recompute(){
   totals = {co2u:0, co2b:0, tlu:0, tlb:0};
   lastResults.forEach(({dev,res})=>{
     const a = annual(dev,res); for(const k in totals) totals[k] += a[k];
-    const el = document.querySelector(`.dev[data-id="${dev.id}"] .dev-result`);
-    if(el) el.innerHTML = resultHTML(dev,res);
+    const card = document.querySelector(`.dev[data-id="${dev.id}"]`);
+    if(card){
+      card.querySelector('.dev-reco').innerHTML = recoHTML(dev,res);
+      card.querySelector('.dev-calc').innerHTML = calcHTML(dev,res);
+      card.querySelector('[data-sub]').textContent = t('settings_sub',{kwh:fmt(dev.kwh, dev.kwh%1?1:0), dur:fmt(dev.dur, dev.dur%1?1:0), week:dev.week});
+    }
   });
-  renderKPIs(); renderChartTools(); renderChart(); renderInsight(); renderScale();
+  renderSummary(); renderKPIs(); renderChartTools(); renderChart(); renderInsight(); renderScale();
   save();
+}
+function renderSummary(){
+  const co2 = (totals.co2u - totals.co2b)/1000, tl = totals.tlu - totals.tlb;
+  const co2s = fmtAuto(Math.abs(co2))+' kg', tls = fmt(Math.abs(tl),0)+' TL';
+  let key;
+  if(co2 < -1e-6) key = 'sum_worse';
+  else if(co2 < 1e-3 && Math.abs(tl) < .5) key = 'sum_none';
+  else if(tl >= .5) key = 'sum_both';
+  else if(tl <= -.5) key = 'sum_co2_cost';
+  else key = 'sum_co2_only';
+  $('#summary').classList.toggle('bad', key==='sum_worse');
+  $('#summaryText').innerHTML = t(key,{co2:co2s, tl:tls}) + `<span class="meta">${t('sum_meta',{mode:t('mode_'+state.mode), season:t(state.season)})}</span>`;
 }
 function renderKPIs(){
   const avoidedKg = (totals.co2u - totals.co2b)/1000;
@@ -697,19 +929,19 @@ function renderKPIs(){
   const worse = avoidedKg < -1e-6;
   const cards = [];
   cards.push(worse
-    ? {bad:true, l:t('kpi_co2_bad'), v:'+'+fmtAuto(-avoidedKg)+' kg', tag:t('kpi_co2_more'), s:t('kpi_co2_s',{p:fmt(totals.co2u/1000,0), q:fmt(totals.co2b/1000,0)})}
-    : {l:t('kpi_co2'), v:fmtAuto(avoidedKg)+' kg', s:t('kpi_co2_s',{p:fmt(totals.co2u/1000,0), q:fmt(totals.co2b/1000,0)})});
+    ? {bad:true, l:t('kpi_co2_bad'), v:'+'+fmtAuto(-avoidedKg)+' kg', tag:t('kpi_co2_more'), s:t('kpi_co2_s',{p:fmt(totals.co2u/1000,0), q:fmt(totals.co2b/1000,0)}), x:t('kpi_co2_x')}
+    : {l:t('kpi_co2'), v:fmtAuto(avoidedKg)+' kg', s:t('kpi_co2_s',{p:fmt(totals.co2u/1000,0), q:fmt(totals.co2b/1000,0)}), x:t('kpi_co2_x')});
   cards.push(worse
-    ? {bad:true, l:t('kpi_pct_bad'), v:t('pct_more',{x:fmt(-pct,1)})}
-    : {l:t('kpi_pct'), v:t('pct',{x:fmt(pct,1)})});
+    ? {bad:true, l:t('kpi_pct_bad'), v:t('pct_more',{x:fmt(-pct,1)}), x:t('kpi_pct_x')}
+    : {l:t('kpi_pct'), v:t('pct',{x:fmt(pct,1)}), x:t('kpi_pct_x')});
   cards.push(Math.abs(bill) < .5
-    ? {l:t('kpi_bill'), v:t('bill_same')}
-    : bill < 0 ? {l:t('kpi_bill'), v:fmt(-bill,0)+' TL', tag:t('bill_save')}
-               : {l:t('kpi_bill'), v:'+'+fmt(bill,0)+' TL', tag:t('bill_more'), red:true});
+    ? {l:t('kpi_bill'), v:t('bill_same'), x:t('kpi_bill_x')}
+    : bill < 0 ? {l:t('kpi_bill'), v:fmt(-bill,0)+' TL', tag:t('bill_save'), x:t('kpi_bill_x')}
+               : {l:t('kpi_bill'), v:'+'+fmt(bill,0)+' TL', tag:t('bill_more'), red:true, x:t('kpi_bill_x')});
   cards.push(avoidedKg > 1e-6
-    ? {l:t('kpi_eq'), v:t('eq_km',{x:fmt(avoidedKg/KG_PER_KM,0)}), s:t('eq_km_s',{t:fmt(avoidedKg/KG_PER_TREE,1)})}
+    ? {l:t('kpi_eq'), v:t('eq_km',{x:fmt(avoidedKg/KG_PER_KM,0)}), s:t('eq_km_s',{t:fmt(avoidedKg/KG_PER_TREE,1)}), x:t('kpi_eq_x')}
     : {l:t('kpi_eq'), v:t('eq_none'), s:t('eq_none_s'), bad:worse});
-  $('#kpis').innerHTML = cards.map((c,i)=>`<div class="card kpi${c.bad?' bad':''}" data-kpi="${i}"><span class="l">${c.l}</span><span class="v${c.red?' red':''}">${c.v}</span>${c.tag?`<span class="tag${c.red||c.bad?' red':''}">${c.tag}</span>`:''}${c.s?`<span class="s">${c.s}</span>`:''}</div>`).join('');
+  $('#kpis').innerHTML = cards.map((c,i)=>`<div class="card kpi${c.bad?' bad':''}" data-kpi="${i}"><span class="l">${c.l}</span><span class="v${c.red?' red':''}">${c.v}</span>${c.tag?`<span class="tag${c.red||c.bad?' red':''}">${c.tag}</span>`:''}${c.s?`<span class="s">${c.s}</span>`:''}${c.x?`<span class="x">${c.x}</span>`:''}</div>`).join('');
   $('#kpiNote').textContent = t('kpi_note',{n:state.devices.length, mode:t('mode_'+state.mode), season:t(state.season), src: state.csv ? t('src_user') : t('src_model')});
 }
 function renderChartTools(){
@@ -718,80 +950,82 @@ function renderChartTools(){
   sel.disabled = !state.devices.length;
   const b = $('#srcBadge'); b.textContent = state.csv ? t('src_user') : t('src_model'); b.classList.toggle('user', !!state.csv);
   $('#backModel').hidden = !state.csv;
-  const tou = state.tariff.type==='tou';
   $('#legend').innerHTML =
-    `<span><i style="background:linear-gradient(90deg,#2e7d4f,#b08a2e,#7a4a1e)"></i>${t('lg_curve')}</span>`+
-    `<span><i style="background:#9aa39e"></i>${t('lg_usual')}</span><span><i style="background:#2e7d4f"></i>${t('lg_sugg')}</span>`+
-    (tou ? `<span><i style="background:var(--peak);border:1px solid #e7cfa6"></i>${t('lg_peak')}</span><span><i style="background:var(--night);border:1px solid #c9d3e3"></i>${t('lg_night')}</span>` : '');
+    `<span><i style="background:#2f8f5b"></i>${t('lg_clean')}</span><span><i style="background:#8a5a2b"></i>${t('lg_dirty')}</span>`+
+    `<span><i style="background:#a3aba6"></i>${t('lg_usual')}</span><span><i style="background:var(--brand)"></i>${t('lg_sugg')}</span>`;
 }
 
-/* ---------- SVG chart ---------- */
+/* ---------- SVG chart: 24 hourly bars from zero, tariff strip, run lanes ---------- */
 let chartGeom = null;
 function renderChart(){
   const box = $('#chart');
   const W = Math.max(300, Math.round(box.clientWidth || 700));
   const narrow = W < 520;
-  const H = narrow ? 274 : 300;
-  const m = {l:narrow?36:44, r:narrow?8:14, t:24};
-  const pb = H - 92;             // plot bottom
-  const pw = W - m.l - m.r, ph = pb - m.t;
+  const m = {l:narrow?34:44, r:narrow?4:8, t:22};
+  const ph = narrow ? 150 : 180;
+  const pb = m.t + ph;
+  const H = pb + 118;
+  const pw = W - m.l - m.r;
   const arr = hourly();
   const lo0 = Math.min(...arr), hi0 = Math.max(...arr);
-  const lo = Math.max(0, Math.floor((lo0-25)/50)*50), hi = Math.ceil((hi0+25)/50)*50;
+  const hi = Math.ceil((hi0*1.08)/100)*100;
   const x = h => m.l + h/24*pw;
-  const y = v => pb - (v-lo)/(hi-lo)*ph;
-  const tou = state.tariff.type==='tou';
+  const y = v => pb - v/hi*ph;
+  const T = state.tariff;
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(t('chart_title'))}">`;
-  s += `<defs><linearGradient id="ig" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(hi0)}" y2="${y(lo0)+0.01}">
-      <stop offset="0" stop-color="#7a4a1e"/><stop offset=".5" stop-color="#b08a2e"/><stop offset="1" stop-color="#2e7d4f"/></linearGradient></defs>`;
-  // tariff bands
-  if(tou){
-    const band = (a,b,fill)=>`<rect x="${x(a)}" y="${m.t}" width="${x(b)-x(a)}" height="${ph}" fill="${fill}"/>`;
-    s += band(17,22,'var(--peak)') + band(0,6,'var(--night)') + band(22,24,'var(--night)');
-    s += `<text x="${x(19.5)}" y="${m.t-8}" text-anchor="middle">${t('band_peak')}</text>`;
-    s += `<text x="${x(3)}" y="${m.t-8}" text-anchor="middle">${t('band_night')}</text>`;
-  }
-  // y grid
-  const stepY = (hi-lo) > 300 ? 100 : 50;
-  for(let v=lo; v<=hi; v+=stepY){
-    s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e1d8" stroke-width="1"/>`;
+  // grid + y labels
+  for(let v=0; v<=hi; v+=100){
+    s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#c9cec9':'#eceeeb'}" stroke-width="1"/>`;
     s += `<text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,0)}</text>`;
   }
-  s += `<text x="${m.l-6}" y="${m.t-8}" text-anchor="end">g/kWh</text>`;
+  s += `<text x="0" y="${m.t-9}" text-anchor="start">${t('axis_y')}</text>`;
+  // bars
+  const gap = Math.max(1.5, pw/24*0.16);
+  let minH = 0; arr.forEach((v,i)=>{ if(v<arr[minH]) minH=i; });
+  for(let h=0; h<24; h++){
+    const f = hi0>lo0 ? (arr[h]-lo0)/(hi0-lo0) : 0;
+    const bx = x(h)+gap/2, bw = pw/24-gap, by = y(arr[h]);
+    s += `<rect class="hbar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${(pb-by).toFixed(1)}" rx="${Math.min(4,bw/3).toFixed(1)}" fill="${levelColor(f)}"/>`;
+  }
+  // cleanest marker
+  const topNear = Math.max(...[minH-1,minH,minH+1].map(i=>arr[(i+24)%24]));
+  s += `<text class="strong" x="${x(minH+.5)}" y="${y(topNear)-8}" text-anchor="middle">${t('cleanest')}</text>`;
   // x labels
   const stepX = narrow ? 6 : 3;
-  for(let h=0; h<=24; h+=stepX){
-    s += `<line x1="${x(h)}" x2="${x(h)}" y1="${pb}" y2="${pb+4}" stroke="#b9b6a8"/>`;
-    s += `<text x="${x(h)}" y="${pb+17}" text-anchor="${h===0?'start':h===24?'end':'middle'}">${String(h%24).padStart(2,'0')}:00</text>`;
-  }
-  // curve
-  const pts = [0]; for(let h=0;h<24;h++) pts.push(h+.5); pts.push(24);
-  const line = pts.map(h=>`${x(h).toFixed(1)},${y(intensityAt(h,arr)).toFixed(1)}`).join(' ');
-  s += `<polygon points="${x(0)},${pb} ${line} ${x(24)},${pb}" fill="url(#ig)" opacity=".16"/>`;
-  s += `<polyline points="${line}" fill="none" stroke="url(#ig)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${pb}" y2="${pb}" stroke="#b9b6a8"/>`;
-  // run bars for selected device
-  const laneU = pb+38, laneS = pb+66, lh = 13;
-  s += `<text x="${m.l}" y="${laneU-3}" font-size="10">${t('lane_usual')}</text>`;
-  s += `<text x="${m.l}" y="${laneS-3}" font-size="10">${t('lane_sugg')}</text>`;
-  s += `<rect x="${m.l}" y="${laneU}" width="${pw}" height="${lh}" rx="4" fill="#f1f0ea"/><rect x="${m.l}" y="${laneS}" width="${pw}" height="${lh}" rx="4" fill="#f1f0ea"/>`;
+  for(let h=0; h<=24; h+=stepX) s += `<text x="${x(h)}" y="${pb+16}" text-anchor="${h===0?'start':h===24?'end':'middle'}">${String(h%24).padStart(2,'0')}:00</text>`;
+  // tariff strip
+  const sy = pb+26, sh = 20;
+  const segs = T.type==='tou'
+    ? [[0,6,'night',T.night],[6,17,'day',T.day],[17,22,'peak',T.peak],[22,24,'night',T.night]]
+    : [[0,24,'flat',T.flat]];
+  const segFill = {night:'#e7ecf3', day:'#f1f2ef', peak:'#f6e6cc', flat:'#f1f2ef'};
+  segs.forEach(([a,b,k,p])=>{
+    s += `<rect x="${x(a)+.5}" y="${sy}" width="${x(b)-x(a)-1}" height="${sh}" rx="5" fill="${segFill[k]}"/>`;
+    const label = `${t('band_'+k)} ${fmt(p,2)} TL`, w = x(b)-x(a);
+    const txt = w > label.length*6.4 ? label : w > fmt(p,2).length*7.5 ? fmt(p,2) : '';
+    if(txt) s += `<text x="${(x(a)+x(b))/2}" y="${sy+14}" text-anchor="middle" class="strong" style="font-size:11px">${txt}</text>`;
+  });
+  // run lanes
+  const laneU = sy+sh+22, laneS = laneU+28, lh = 12;
+  s += `<text x="${m.l}" y="${laneU-4}" style="font-size:11px">${t('lane_usual')}</text>`;
+  s += `<text x="${m.l}" y="${laneS-4}" style="font-size:11px">${t('lane_sugg')}</text>`;
+  s += `<rect x="${m.l}" y="${laneU}" width="${pw}" height="${lh}" rx="6" fill="#f1f2ef"/><rect x="${m.l}" y="${laneS}" width="${pw}" height="${lh}" rx="6" fill="#f1f2ef"/>`;
   const rr = lastResults.find(r=>r.dev.id===state.sel);
   if(rr){
     const bars = (start, dur, yy, fill)=>{
       const a = ((start%1440)+1440)%1440/60, b = a + dur;
-      const segs = b<=24 ? [[a,b]] : [[a,24],[0,b-24]];
-      return segs.map(([p,q])=>`<rect class="runbar" x="${x(p)}" y="${yy}" width="${Math.max(2,x(q)-x(p))}" height="${lh}" rx="4" fill="${fill}"/>`).join('');
+      const pieces = b<=24 ? [[a,b]] : [[a,24],[0,b-24]];
+      return pieces.map(([p,q])=>`<rect class="runbar" x="${x(p)}" y="${yy}" width="${Math.max(3,x(q)-x(p))}" height="${lh}" rx="6" fill="${fill}"/>`).join('');
     };
-    s += bars(rr.res.usual.start, rr.dev.dur, laneU, '#9aa39e');
-    s += bars(rr.res.best.start, rr.dev.dur, laneS, '#2e7d4f');
+    s += bars(rr.res.usual.start, rr.dev.dur, laneU, '#a3aba6');
+    s += bars(rr.res.best.start, rr.dev.dur, laneS, 'var(--brand)');
   }
   // hover layer
-  s += `<line id="guide" x1="0" x2="0" y1="${m.t}" y2="${pb}" stroke="#1c2420" stroke-dasharray="3 3" opacity="0"/>`;
-  s += `<circle id="gdot" r="4.5" fill="#fff" stroke="#1c2420" stroke-width="2" opacity="0"/>`;
-  s += `<rect id="hover" x="${m.l}" y="${m.t}" width="${pw}" height="${pb-m.t}" fill="transparent" style="cursor:crosshair"/>`;
+  s += `<rect id="hl" x="0" y="${m.t}" width="0" height="${ph}" fill="#18211c" opacity="0" rx="4"/>`;
+  s += `<rect id="hover" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" style="cursor:pointer"/>`;
   s += `</svg><div class="tip" id="tip"></div>`;
   box.innerHTML = s;
-  chartGeom = {x, y, m, pw, pb, W, arr};
+  chartGeom = {x, y, m, pw, pb, W, arr, lo0, hi0};
 }
 function showTip(clientX){
   if(!chartGeom) return;
@@ -799,24 +1033,24 @@ function showTip(clientX){
   const px = (clientX - r.left) * (chartGeom.W / r.width);
   const th = Math.min(23.999, Math.max(0, (px - chartGeom.m.l)/chartGeom.pw*24));
   const h = Math.floor(th);
-  const gx = chartGeom.x(th), gy = chartGeom.y(intensityAt(th, chartGeom.arr));
-  const g = $('#guide'), d = $('#gdot');
-  g.setAttribute('x1',gx); g.setAttribute('x2',gx); g.setAttribute('opacity','.5');
-  d.setAttribute('cx',gx); d.setAttribute('cy',gy); d.setAttribute('opacity','1');
+  const hl = $('#hl'); hl.setAttribute('x', chartGeom.x(h)); hl.setAttribute('width', chartGeom.pw/24); hl.setAttribute('opacity','.06');
+  const v = chartGeom.arr[h], f = chartGeom.hi0>chartGeom.lo0 ? (v-chartGeom.lo0)/(chartGeom.hi0-chartGeom.lo0) : 0;
+  const lvl = f < 1/3 ? 'lvl_clean' : f < 2/3 ? 'lvl_mid' : 'lvl_dirty';
   let mix;
-  if(state.csv) mix = `<div style="color:#d7ddd9;margin-top:4px">${t('tt_mixnone')}</div>`;
+  if(state.csv) mix = `<div style="color:#d5dcd8;margin-top:4px">${t('tt_mixnone')}</div>`;
   else {
     const row = MODEL[state.season][h];
-    mix = `<div class="mix">${['coal','gas','solar','wind','hydro','other'].map(k=>`<span>${t(k)}</span><span>${state.lang==='tr'?'%'+fmt(row[k]/row.gen*100,0):fmt(row[k]/row.gen*100,0)+'%'}</span>`).join('')}</div>`;
+    mix = `<div class="mix">${SOURCES.map(k=>`<span>${t(k)}</span><span>${state.lang==='tr'?'%'+fmt(row[k]/row.gen*100,0):fmt(row[k]/row.gen*100,0)+'%'}</span>`).join('')}</div>`;
   }
   const tip = $('#tip');
-  tip.innerHTML = `<b>${hhmm(h*60)}–${hhmm(h*60+60)}</b><br>${t('tt_int',{x:fmt(chartGeom.arr[h],0)})}<br>${t('tt_price',{x:fmt(priceAt(h+.5),2)})}${mix}`;
+  tip.innerHTML = `<b>${hhmm(h*60)}–${hhmm(h*60+60)}</b><span class="lvl" style="background:${levelColor(f)};color:${f<.5?'#fff':'#fff'}">${t(lvl)}</span><br>${t('tt_int',{x:fmt(v,0)})}<br>${t('tt_price',{x:fmt(priceAt(h+.5),2)})}${mix}`;
   tip.classList.add('on');
   const scale = r.width / chartGeom.W, tw = tip.offsetWidth, bw = $('#chart').clientWidth;
-  let left = gx*scale + 12; if(left + tw > bw) left = gx*scale - tw - 12; if(left < 0) left = 0;
-  tip.style.left = left+'px'; tip.style.top = (chartGeom.m.t*scale + 4)+'px';
+  const cx = chartGeom.x(h+.5)*scale;
+  let left = cx + 16; if(left + tw > bw) left = cx - tw - 16; if(left < 0) left = 0;
+  tip.style.left = left+'px'; tip.style.top = (chartGeom.m.t*scale)+'px';
 }
-function hideTip(){ const tip = $('#tip'); if(tip) tip.classList.remove('on'); ['#guide','#gdot'].forEach(s=>{ const e=$(s); if(e) e.setAttribute('opacity','0'); }); }
+function hideTip(){ const tip = $('#tip'); if(tip) tip.classList.remove('on'); const hl = $('#hl'); if(hl) hl.setAttribute('opacity','0'); }
 
 function renderInsight(){
   const arr = hourly();
@@ -853,14 +1087,14 @@ function renderHow(){
     const sh = v=>{ const h=Math.floor(v), mm=Math.round((v-h)*60); return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); };
     return `<tr><td>${t(s)}</td><td>${fmt(SOLAR[s].cf,2)}</td><td>${sh(SOLAR[s].rise)}–${sh(SOLAR[s].set)}</td><td>${fmt(WIND[s],1)}</td><td>${fmt(HYDRO[s],1)}</td><td>${fmt(e/g,0)}</td><td>${fmt(Math.min(...a),0)}–${fmt(Math.max(...a),0)}</td></tr>`;
   }).join('');
-  $('#how').innerHTML = `<h2>${t('how_title')}</h2>
-    <h3>${t('how_idea_h')}</h3><p>${t('how_idea')}</p>
-    <h3>${t('how_model_h')}</h3><p>${t('how_model')}</p><ul>${t('how_model_list')}</ul>
-    <div class="tbl-wrap"><table class="t"><thead><tr><th>${t('th_season')}</th><th>${t('th_cf')}</th><th>${t('th_sun')}</th><th>${t('th_wind')}</th><th>${t('th_hydro')}</th><th>${t('th_mean')}</th><th>${t('th_range')}</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p>${t('how_model_check',{avg:fmt(MODEL_CHECK.avg,0), coal:fmt(MODEL_CHECK.coal*100,1)})}</p>
-    <h3>${t('how_opt_h')}</h3><p>${t('how_opt')}</p>
-    <h3>${t('how_lim_h')}</h3><ul>${t('how_lim')}</ul>
-    <h3>${t('how_src_h')}</h3><ul>${t('how_src')}</ul>`;
+  const open = [...document.querySelectorAll('#how details')].map(d=>d.open);
+  const qa = [
+    ['q_how', t('a_how')], ['q_modes', t('a_modes')], ['q_acc', t('a_acc')], ['q_data', t('a_data')],
+    ['q_tech', `<p>${t('a_tech_intro')}</p><ul>${t('a_tech_list')}</ul>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>${t('th_season')}</th><th>${t('th_cf')}</th><th>${t('th_sun')}</th><th>${t('th_wind')}</th><th>${t('th_hydro')}</th><th>${t('th_mean')}</th><th>${t('th_range')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p>${t('a_tech_check',{avg:fmt(MODEL_CHECK.avg,0), coal:fmt(MODEL_CHECK.coal*100,1)})}</p>`]
+  ];
+  $('#how').innerHTML = qa.map(([q,a],i)=>`<details${open[i]?' open':''}><summary>${t(q)}</summary><div class="ans">${a}</div></details>`).join('');
 }
 
 /* =====================================================================
@@ -897,7 +1131,7 @@ function buildICS(){
   const now = new Date();
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth()+1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
   const DAYS = ['MO','TU','WE','TH','FR','SA','SU'];
-  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CleanHour//Green Shift Hacks//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CleanHour//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',
     'BEGIN:VTIMEZONE','TZID:Europe/Istanbul','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0300','TZOFFSETTO:+0300','TZNAME:+03','END:STANDARD','END:VTIMEZONE'];
   let n = 0;
   lastResults.forEach(({dev,res},i)=>{
@@ -911,10 +1145,10 @@ function buildICS(){
     const st = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, startMin));
     const en = new Date(st.getTime() + dev.dur*3600e3);
     const name = devName(dev);
-    const desc = t('ics_desc',{to:hhmm(res.best.start), from:hhmm(res.usual.start), co2:fmtMass(res.best.co2-res.usual.co2,true), tl:fmtSigned(res.best.tl-res.usual.tl,2)});
+    const desc = t('ics_desc',{brand:BRAND.name, to:hhmm(res.best.start), from:hhmm(res.usual.start), co2:fmtMass(res.best.co2-res.usual.co2,true), tl:fmtSigned(res.best.tl-res.usual.tl,2)});
     L.push('BEGIN:VEVENT', `UID:cleanhour-${stamp}-${i}-${dev.id}@cleanhour.app`, `DTSTAMP:${stamp}`,
       `DTSTART;TZID=Europe/Istanbul:${loc(st)}`, `DTEND;TZID=Europe/Istanbul:${loc(en)}`, `RRULE:${rrule}`,
-      icsFold('SUMMARY:'+icsEsc('⚡ '+name+' · CleanHour')), icsFold('DESCRIPTION:'+icsEsc(desc)),
+      icsFold('SUMMARY:'+icsEsc(name+' · '+BRAND.name)), icsFold('DESCRIPTION:'+icsEsc(desc)),
       'BEGIN:VALARM','ACTION:DISPLAY', icsFold('DESCRIPTION:'+icsEsc(name)),'TRIGGER:-PT5M','END:VALARM','END:VEVENT');
     n++;
   });
@@ -937,11 +1171,11 @@ document.addEventListener('click', e=>{
   if(!b){ const card = e.target.closest('.dev'); if(card) selectDevice(+card.dataset.id); return; }
   if(b.id==='langBtn'){ state.lang = state.lang==='tr'?'en':'tr'; renderAll(); return; }
   if(b.dataset.season){ state.season = b.dataset.season; renderAll(); return; }
-  if(b.dataset.mode){ state.mode = b.dataset.mode; renderAll(); return; }
+  if(b.dataset.mode){ state.mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed', x===b)); recompute(); return; }
   if(b.dataset.tariff){ state.tariff.type = b.dataset.tariff; renderAll(); return; }
-  if(b.dataset.remove){ state.devices = state.devices.filter(d=>d.id!=b.dataset.remove); renderDevices(); return; }
+  if(b.dataset.remove){ const id = +b.dataset.remove; state.devices = state.devices.filter(d=>d.id!==id); state.open.delete(id); renderDevices(); return; }
   if(b.dataset.hh){ state.households = +b.dataset.hh; $('#hh').value = state.households; renderScale(); save(); return; }
-  if(b.id==='addBtn'){ const d = makeDevice($('#presetSel').value); state.devices.push(d); state.sel = d.id; renderDevices(); return; }
+  if(b.id==='addBtn'){ const d = makeDevice($('#presetSel').value); state.devices.push(d); state.sel = d.id; state.open.add(d.id); renderDevices(); return; }
   if(b.id==='backModel'){ state.csv = null; $('#csvMsg').className=''; $('#csvMsg').textContent = t('csv_help'); recompute(); return; }
   if(b.id==='icsBtn'){
     const {text, n} = buildICS();
@@ -959,6 +1193,10 @@ document.addEventListener('click', e=>{
     return;
   }
 });
+document.addEventListener('toggle', e=>{
+  const d = e.target; if(!(d instanceof HTMLDetailsElement) || !d.classList.contains('settings')) return;
+  const id = +d.closest('.dev').dataset.id; d.open ? state.open.add(id) : state.open.delete(id);
+}, true);
 document.addEventListener('focusin', e=>{ const card = e.target.closest && e.target.closest('.dev'); if(card) selectDevice(+card.dataset.id); });
 document.addEventListener('input', e=>{
   const el = e.target;
@@ -993,6 +1231,7 @@ chartEl.addEventListener('pointerleave', hideTip);
 let resizeTimer, lastW = 0;
 window.addEventListener('resize', ()=>{ clearTimeout(resizeTimer); resizeTimer = setTimeout(()=>{ const w = chartEl.clientWidth; if(w!==lastW){ lastW = w; renderChart(); } }, 120); });
 
+applyBrand();
 loadInitial();
 renderAll();
 lastW = chartEl.clientWidth;
