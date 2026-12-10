@@ -10,3 +10,8 @@ Short notes on judgment calls made while building CleanHour unattended.
 - **Usual start outside the window:** allowed; it is still used as the baseline.
 - **Turkish time suffix:** "11:45'te / 22:00'de / 18:30'da" is chosen from how the time is read aloud, so the result line reads naturally.
 - **Playwright:** installed as a devDependency with `PLAYWRIGHT_BROWSERS_PATH=0`, so Chromium lives inside `node_modules` (project only). Pinned to 1.57.0 because 1.49.x has a high-severity advisory (GHSA-7mvr-c777-76hp).
+- **Share link vs. localStorage:** the share link carries season, mode, tariff, appliances, households and any uploaded CSV, but not the language (the recipient keeps their own). localStorage keeps the language but not the season, so the season is always picked from today's month on a fresh visit.
+- **CSV timestamps:** the hour is taken literally from the timestamp and treated as Istanbul time; time zone suffixes are ignored. Lines with `;` or tab separators and decimal commas are also accepted.
+- **.ics recurrence:** 7+ runs/week → daily; otherwise weekly on evenly spread days (3 → Mon/Wed/Fri, 5 → Mon/Tue/Wed/Fri/Sat). The first event is the next matching day from tomorrow. Times are tagged `TZID=Europe/Istanbul` with a fixed +03:00 VTIMEZONE.
+- **"Hidden conflict" rule:** shown when the three-time tariff makes night the cheapest band and the night (22–06) mean intensity is above the daily mean. "Y% dirtier" compares the night mean with the cleanest hour.
+- **Chart:** drawn at the container's real pixel width (redrawn on resize), so labels stay readable at 390 px instead of being scaled down.
