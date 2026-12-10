@@ -42,6 +42,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{
 .kpi.bad{background:var(--red-soft);border-color:#f0c4bf}
 .kpi.bad .v{color:var(--red)}
 .kpi .v.red{color:var(--red)}
+.kpi .tag{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--green);text-transform:uppercase}
+.kpi .tag.red{color:var(--red)}
 .kpi-note{color:var(--muted);font-size:13px;margin:8px 2px 18px}
 /* controls */
 .controls{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
@@ -249,10 +251,10 @@ const I18N = {
     tariff: "Tariff (TL/kWh)", tariff_tou: "Three-time", tariff_flat: "Single-rate",
     t_day: "Day 06–17", t_peak: "Peak 17–22", t_night: "Night 22–06", t_flat: "Single rate",
     kpi_co2: "CO₂ avoided per year", kpi_co2_bad: "Extra CO₂ per year",
-    kpi_co2_more: "{x} kg MORE CO₂", kpi_co2_s: "{p} kg → {q} kg",
+    kpi_co2_more: "MORE CO₂", kpi_co2_s: "{p} kg → {q} kg",
     kpi_pct: "Cut in appliance emissions", kpi_pct_bad: "Change in appliance emissions",
     pct: "{x}%", pct_more: "+{x}% more",
-    kpi_bill: "Yearly bill change", bill_save: "{x} TL saved", bill_more: "+{x} TL more", bill_same: "No change",
+    kpi_bill: "Yearly bill change", bill_save: "saved", bill_more: "more", bill_same: "No change",
     kpi_eq: "Equivalent to", eq_km: "{x} km", eq_km_s: "of car driving · ≈ {t} trees/year", eq_none: "–", eq_none_s: "Nothing saved in this mode",
     kpi_note: "Yearly totals for {n} appliances · {mode} mode · {season} · {src}",
     chart_title: "Grid carbon intensity over a day", chart_device: "Bars for",
@@ -316,10 +318,10 @@ const I18N = {
     tariff: "Tarife (TL/kWh)", tariff_tou: "Üç zamanlı", tariff_flat: "Tek zamanlı",
     t_day: "Gündüz 06–17", t_peak: "Puant 17–22", t_night: "Gece 22–06", t_flat: "Tek zaman",
     kpi_co2: "Yılda önlenen CO₂", kpi_co2_bad: "Yılda fazladan CO₂",
-    kpi_co2_more: "{x} kg DAHA FAZLA CO₂", kpi_co2_s: "{p} kg → {q} kg",
+    kpi_co2_more: "DAHA FAZLA CO₂", kpi_co2_s: "{p} kg → {q} kg",
     kpi_pct: "Cihaz emisyonlarında azalma", kpi_pct_bad: "Cihaz emisyonlarında değişim",
     pct: "%{x}", pct_more: "%{x} artış",
-    kpi_bill: "Yıllık fatura değişimi", bill_save: "{x} TL tasarruf", bill_more: "+{x} TL fazla", bill_same: "Değişiklik yok",
+    kpi_bill: "Yıllık fatura değişimi", bill_save: "tasarruf", bill_more: "fazla", bill_same: "Değişiklik yok",
     kpi_eq: "Eşdeğeri", eq_km: "{x} km", eq_km_s: "araç yolu · ≈ {t} ağaç/yıl", eq_none: "–", eq_none_s: "Bu modda tasarruf yok",
     kpi_note: "{n} cihaz için yıllık toplam · {mode} modu · {season} · {src}",
     chart_title: "Gün içinde şebeke karbon yoğunluğu", chart_device: "Çubuklar",
@@ -695,19 +697,19 @@ function renderKPIs(){
   const worse = avoidedKg < -1e-6;
   const cards = [];
   cards.push(worse
-    ? {bad:true, l:t('kpi_co2_bad'), v:'+'+t('kpi_co2_more',{x:fmtAuto(-avoidedKg)}), s:t('kpi_co2_s',{p:fmt(totals.co2u/1000,0), q:fmt(totals.co2b/1000,0)})}
+    ? {bad:true, l:t('kpi_co2_bad'), v:'+'+fmtAuto(-avoidedKg)+' kg', tag:t('kpi_co2_more'), s:t('kpi_co2_s',{p:fmt(totals.co2u/1000,0), q:fmt(totals.co2b/1000,0)})}
     : {l:t('kpi_co2'), v:fmtAuto(avoidedKg)+' kg', s:t('kpi_co2_s',{p:fmt(totals.co2u/1000,0), q:fmt(totals.co2b/1000,0)})});
   cards.push(worse
     ? {bad:true, l:t('kpi_pct_bad'), v:t('pct_more',{x:fmt(-pct,1)})}
     : {l:t('kpi_pct'), v:t('pct',{x:fmt(pct,1)})});
   cards.push(Math.abs(bill) < .5
     ? {l:t('kpi_bill'), v:t('bill_same')}
-    : bill < 0 ? {l:t('kpi_bill'), v:t('bill_save',{x:fmt(-bill,0)})}
-               : {l:t('kpi_bill'), v:t('bill_more',{x:fmt(bill,0)}), red:true});
+    : bill < 0 ? {l:t('kpi_bill'), v:fmt(-bill,0)+' TL', tag:t('bill_save')}
+               : {l:t('kpi_bill'), v:'+'+fmt(bill,0)+' TL', tag:t('bill_more'), red:true});
   cards.push(avoidedKg > 1e-6
     ? {l:t('kpi_eq'), v:t('eq_km',{x:fmt(avoidedKg/KG_PER_KM,0)}), s:t('eq_km_s',{t:fmt(avoidedKg/KG_PER_TREE,1)})}
     : {l:t('kpi_eq'), v:t('eq_none'), s:t('eq_none_s'), bad:worse});
-  $('#kpis').innerHTML = cards.map((c,i)=>`<div class="card kpi${c.bad?' bad':''}" data-kpi="${i}"><span class="l">${c.l}</span><span class="v${c.red?' red':''}">${c.v}</span>${c.s?`<span class="s">${c.s}</span>`:''}</div>`).join('');
+  $('#kpis').innerHTML = cards.map((c,i)=>`<div class="card kpi${c.bad?' bad':''}" data-kpi="${i}"><span class="l">${c.l}</span><span class="v${c.red?' red':''}">${c.v}</span>${c.tag?`<span class="tag${c.red||c.bad?' red':''}">${c.tag}</span>`:''}${c.s?`<span class="s">${c.s}</span>`:''}</div>`).join('');
   $('#kpiNote').textContent = t('kpi_note',{n:state.devices.length, mode:t('mode_'+state.mode), season:t(state.season), src: state.csv ? t('src_user') : t('src_model')});
 }
 function renderChartTools(){

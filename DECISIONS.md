@@ -15,3 +15,6 @@ Short notes on judgment calls made while building CleanHour unattended.
 - **.ics recurrence:** 7+ runs/week → daily; otherwise weekly on evenly spread days (3 → Mon/Wed/Fri, 5 → Mon/Tue/Wed/Fri/Sat). The first event is the next matching day from tomorrow. Times are tagged `TZID=Europe/Istanbul` with a fixed +03:00 VTIMEZONE.
 - **"Hidden conflict" rule:** shown when the three-time tariff makes night the cheapest band and the night (22–06) mean intensity is above the daily mean. "Y% dirtier" compares the night mean with the cleanest hour.
 - **Chart:** drawn at the container's real pixel width (redrawn on resize), so labels stay readable at 390 px instead of being scaled down.
+- **Tests:** a plain Node script (`tests/run.mjs`) drives Playwright directly instead of `@playwright/test`. It has fewer moving parts and needs no config. It writes screenshots to `screenshots/` and the downloaded .ics to `test-results/` (git-ignored).
+- **KPI wording:** on red cards the number and the words are on separate lines ("+58,8 kg" / "DAHA FAZLA CO₂") so the card does not wrap into three lines at 390 px.
+- **Number inputs:** Chromium shows decimal commas in number fields because of the OS (Turkish) locale, even in the English UI. Left as is; it is browser behaviour.
