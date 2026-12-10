@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanHour</title>
+<meta name="description" content="Shift flexible home appliances to the lowest-carbon hours of Türkiye's grid and see the CO₂ you avoid.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231f5130'/%3E%3Cpath d='M16 8v8l5 3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f7f6f1; --card:#ffffff; --ink:#1c2420; --muted:#5f6b64; --line:#e3e1d8;
+  --green:#1f5130; --green-2:#2e7d4f; --green-soft:#e6f0e8; --red:#b3261e; --red-soft:#fbe9e7;
+  --brown:#7a4a1e; --amber:#c98a2b; --radius:14px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.num,input[type=number],table,.kpi .v{font-variant-numeric:tabular-nums}
+a{color:var(--green-2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:34px;height:34px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
+.brand h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.tagline{color:var(--muted);margin:4px 0 18px;max-width:760px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;line-height:1.2}
+button:hover,.btn:hover{border-color:#c9c6b8}
+button.primary{background:var(--green);border-color:var(--green);color:#fff}
+button.primary:hover{background:#18432a}
+button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-within{outline:2px solid var(--green-2);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+.grid{display:grid;gap:14px}
+.controls{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:6px 10px;border-radius:999px}
+.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+input[type=time]{padding:5px 6px}
+.tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
+.section-head h2{font-size:18px;margin:0}
+.devices{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.dev{display:flex;flex-direction:column;gap:10px;cursor:default}
+.dev.selected{border-color:var(--green-2);box-shadow:0 0 0 1px var(--green-2)}
+.dev-head{display:flex;gap:8px;align-items:center}
+.dev-head input{font-weight:600;font-size:15px}
+.dev-head button{flex:none}
+.dev-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.result{background:var(--green-soft);border-radius:10px;padding:10px 12px}
+.result .when{font-size:17px;font-weight:650;color:var(--green)}
+.result .when small{font-weight:400;color:var(--muted);font-size:13px}
+.result.bad{background:var(--red-soft)}
+.result.bad .when{color:var(--red)}
+.result.neutral{background:#f1f0ea}
+.result.neutral .when{color:var(--ink)}
+.msg{font-size:13px;margin:6px 0 0}
+.msg.red{color:var(--red);font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t thead th{color:var(--muted);font-weight:500}
+table.t tr:last-child td{border-bottom:0;font-weight:600}
+.pos{color:var(--green-2)} .neg{color:var(--red)}
+.add-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.add-row select{width:auto}
+footer{color:var(--muted);font-size:13px;padding:28px 0 40px}
+@media (max-width:820px){
+  .controls{grid-template-columns:1fr}
+}
+@media (max-width:420px){
+  .devices{grid-template-columns:1fr}
+  .dev-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M16 5v11l7 4" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></div>
+      <h1>CleanHour</h1>
+    </div>
+    <button id="langBtn" type="button" aria-label="Language"></button>
+  </header>
+  <p class="tagline" data-i18n="tagline"></p>
+
+  <section class="grid controls">
+    <div class="card">
+      <h2 data-i18n="season"></h2>
+      <div class="seg" id="seasonSeg"></div>
+      <p class="hint" data-i18n="season_hint"></p>
+    </div>
+    <div class="card">
+      <h2 data-i18n="mode"></h2>
+      <div class="seg" id="modeSeg"></div>
+      <p class="hint" id="modeHint"></p>
+    </div>
+    <div class="card">
+      <h2 data-i18n="tariff"></h2>
+      <div class="seg" id="tariffSeg"></div>
+      <div class="tariff-grid" id="tariffInputs"></div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2 data-i18n="devices"></h2>
+    <div class="add-row">
+      <select id="presetSel" aria-label="Preset"></select>
+      <button class="primary" id="addBtn" type="button" data-i18n="add_device"></button>
+    </div>
+  </div>
+  <section class="grid devices" id="devices"></section>
+
+  <footer data-i18n-html="footer"></footer>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   1. I18N
+   ===================================================================== */
+const I18N = {
+  en: {
+    tagline: "Run your flexible appliances when Türkiye's grid is cleanest, and see the CO₂ you avoid.",
+    season: "Season", season_hint: "Picked from today's month. Change it to compare.",
+    winter: "Winter", spring: "Spring", summer: "Summer", autumn: "Autumn",
+    mode: "Mode", mode_climate: "Climate", mode_winwin: "Win-win", mode_bill: "Bill",
+    mode_climate_d: "Lowest CO₂, whatever the price.",
+    mode_winwin_d: "Only hours that are both cleaner and cheaper than your usual time.",
+    mode_bill_d: "Cheapest hour, even if it is dirtier.",
+    tariff: "Tariff (TL/kWh)", tariff_tou: "Three-time", tariff_flat: "Single-rate",
+    t_day: "Day 06–17", t_peak: "Peak 17–22", t_night: "Night 22–06", t_flat: "Single rate",
+    devices: "Your appliances", add_device: "Add", remove: "Remove",
+    p_washer: "Washing machine", p_dishwasher: "Dishwasher", p_ev: "EV charging (7 kW)",
+    p_dryer: "Tumble dryer", p_heater: "Electric water heater", p_ebike: "E-bike", p_custom: "Custom appliance",
+    f_kwh: "kWh per run", f_dur: "Duration (h)", f_week: "Runs / week",
+    f_usual: "Usual start", f_earliest: "Earliest start", f_latest: "Latest finish",
+    res_start: "Start at {to}", res_instead: "instead of {from}", res_keep: "Keep {from}",
+    res_same: "Your usual time is already the best in this window.",
+    none_winwin: "No hour in this window is both cleaner and cheaper. Try Climate mode.",
+    co2_up: "Cheaper, but adds {x} CO₂ per year.",
+    window_short: "The allowed window is shorter than the run time.",
+    th_co2run: "CO₂ / run", th_tlrun: "TL / run", th_co2yr: "CO₂ / year", th_tlyr: "TL / year",
+    row_usual: "Usual", row_sugg: "Suggested", row_diff: "Difference",
+    footer: "CleanHour · built for Green Shift Hacks 2026 · grid values come from a model, not live data."
+  },
+  tr: {
+    tagline: "Esnek ev cihazlarını Türkiye şebekesinin en temiz saatlerinde çalıştır, önlediğin CO₂'yi gör.",
+    season: "Mevsim", season_hint: "Bugünün ayına göre seçildi. Karşılaştırmak için değiştir.",
+    winter: "Kış", spring: "İlkbahar", summer: "Yaz", autumn: "Sonbahar",
+    mode: "Mod", mode_climate: "İklim", mode_winwin: "Kazan-kazan", mode_bill: "Fatura",
+    mode_climate_d: "Fiyata bakmadan en düşük CO₂.",
+    mode_winwin_d: "Yalnızca alışılmış saatinden hem daha temiz hem daha ucuz saatler.",
+    mode_bill_d: "En ucuz saat, daha kirli olsa bile.",
+    tariff: "Tarife (TL/kWh)", tariff_tou: "Üç zamanlı", tariff_flat: "Tek zamanlı",
+    t_day: "Gündüz 06–17", t_peak: "Puant 17–22", t_night: "Gece 22–06", t_flat: "Tek zaman",
+    devices: "Cihazların", add_device: "Ekle", remove: "Sil",
+    p_washer: "Çamaşır makinesi", p_dishwasher: "Bulaşık makinesi", p_ev: "EV şarjı (7 kW)",
+    p_dryer: "Kurutma makinesi", p_heater: "Termosifon", p_ebike: "E-bisiklet", p_custom: "Özel cihaz",
+    f_kwh: "kWh / çalışma", f_dur: "Süre (sa)", f_week: "Haftada",
+    f_usual: "Alışılmış başlangıç", f_earliest: "En erken başlangıç", f_latest: "En geç bitiş",
+    res_start: "{to}'{loc} başlat", res_instead: "{from} yerine", res_keep: "{from} saatini koru",
+    res_same: "Alışılmış saatin bu aralıkta zaten en iyisi.",
+    none_winwin: "Bu aralıkta hem daha temiz hem daha ucuz saat yok, İklim modunu dene.",
+    co2_up: "Daha ucuz ama yılda {x} CO₂ ekliyor.",
+    window_short: "İzin verilen aralık çalışma süresinden kısa.",
+    th_co2run: "CO₂ / çalışma", th_tlrun: "TL / çalışma", th_co2yr: "CO₂ / yıl", th_tlyr: "TL / yıl",
+    row_usual: "Alışılmış", row_sugg: "Önerilen", row_diff: "Fark",
+    footer: "CleanHour · Green Shift Hacks 2026 için yapıldı · şebeke değerleri canlı veri değil, modeldir."
+  }
+};
+
+/* =====================================================================
+   2. GRID MODEL (Türkiye, 4 seasons × 24 h, Europe/Istanbul)
+   ===================================================================== */
+const SEASONS = ['winter','spring','summer','autumn'];
+const DEMAND = {
+  winter:[33,32,31,31,31,32,34,37,40,42,43,43,42,42,42,42,43,45,47,47,46,44,41,37],
+  spring:[32,31,30,30,30,30,32,35,38,40,41,41,40,40,40,40,40,40,42,43,42,40,37,34],
+  summer:[40,38,37,36,35,35,37,40,44,47,50,52,53,54,54,54,53,52,51,50,49,47,45,42],
+  autumn:[33,32,31,31,31,31,33,36,39,41,42,42,41,41,41,41,41,42,44,44,43,41,38,35]
+};
+const SOLAR_GW = 28;
+const SOLAR = { winter:{cf:.36,rise:7.6,set:17.0}, spring:{cf:.62,rise:6.3,set:19.3}, summer:{cf:.66,rise:5.6,set:20.2}, autumn:{cf:.50,rise:7.0,set:18.4} };
+const WIND = { winter:5.0, spring:4.2, summer:5.2, autumn:4.0 };
+const OTHER_GW = 2.4;
+const HYDRO = { winter:6.5, spring:10, summer:6, autumn:4.2 };
+const EF = { coal:980, gas:420, other:200, solar:40, hydro:24, wind:12 };
+const SOURCES = ['coal','gas','solar','wind','hydro','other'];
+
+function buildSeason(s){
+  const {cf,rise,set} = SOLAR[s];
+  const rows = DEMAND[s].map((d,h)=>{
+    let sol = 0;
+    for(let k=0;k<6;k++){ const t = h+(k+.5)/6; if(t>rise && t<set) sol += cf*Math.sin(Math.PI*(t-rise)/(set-rise)); }
+    sol = SOLAR_GW*sol/6;
+    const wind = WIND[s]*(1+.22*Math.sin(2*Math.PI*(h-11)/24));
+    return {demand:d, solar:sol, wind, other:OTHER_GW, residual:d-sol-wind-OTHER_GW};
+  });
+  const meanRes = rows.reduce((a,r)=>a+r.residual,0)/24;
+  const w = rows.map(r=>Math.pow(Math.max(r.residual,0.01)/meanRes,1.6));
+  const meanW = w.reduce((a,b)=>a+b,0)/24;
+  rows.forEach((r,i)=>{
+    r.hydro = HYDRO[s]*w[i]/meanW;
+    const F = r.residual - r.hydro;
+    r.coal = Math.min(15.5, Math.max(10, .6*F));
+    r.gas = Math.max(1.5, F - r.coal);
+    r.gen = SOURCES.reduce((a,k)=>a+r[k],0);
+    r.emis = SOURCES.reduce((a,k)=>a+r[k]*EF[k],0);
+    r.intensity = r.emis/r.gen;
+  });
+  return rows;
+}
+const MODEL = {}; SEASONS.forEach(s=>MODEL[s]=buildSeason(s));
+const MODEL_CHECK = (()=>{
+  let e=0,g=0,c=0; SEASONS.forEach(s=>MODEL[s].forEach(r=>{e+=r.emis; g+=r.gen; c+=r.coal;}));
+  return {avg:e/g, coal:c/g};
+})();
+console.info(`CleanHour model check: annual average ${MODEL_CHECK.avg.toFixed(1)} gCO2e/kWh, coal share ${(MODEL_CHECK.coal*100).toFixed(1)}%`);
+
+/* =====================================================================
+   3. STATE
+   ===================================================================== */
+const PRESETS = {
+  washer:    {kwh:.9, dur:2,   week:3, usual:'19:00', earliest:'07:00', latest:'23:00'},
+  dishwasher:{kwh:1.1,dur:2.5, week:5, usual:'20:00', earliest:'08:00', latest:'07:00'},
+  ev:        {kwh:14, dur:2,   week:3, usual:'18:30', earliest:'09:00', latest:'07:30'},
+  dryer:     {kwh:2.4,dur:1.5, week:2, usual:'20:00', earliest:'07:00', latest:'23:00'},
+  heater:    {kwh:2,  dur:1,   week:7, usual:'19:00', earliest:'07:00', latest:'21:00'},
+  ebike:     {kwh:.5, dur:3,   week:3, usual:'19:00', earliest:'09:00', latest:'07:00'},
+  custom:    {kwh:1,  dur:1,   week:3, usual:'19:00', earliest:'07:00', latest:'23:00'}
+};
+function seasonFromMonth(m){ return [0,1,11].includes(m)?'winter':m<=4?'spring':m<=7?'summer':'autumn'; }
+let uid = 1;
+function makeDevice(type){ return {id:uid++, type, name:'', ...PRESETS[type]}; }
+const state = {
+  lang: (navigator.language||'en').toLowerCase().startsWith('tr') ? 'tr' : 'en',
+  season: seasonFromMonth(new Date().getMonth()),
+  mode: 'winwin',
+  tariff: {type:'tou', day:3.00, peak:4.50, night:1.85, flat:2.95},
+  devices: [makeDevice('washer'), makeDevice('dishwasher'), makeDevice('ev')]
+};
+
+/* =====================================================================
+   4. HELPERS
+   ===================================================================== */
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function t(key, vars){
+  let s = (I18N[state.lang] && I18N[state.lang][key]) ?? I18N.en[key] ?? key;
+  if(vars) for(const k in vars) s = s.split('{'+k+'}').join(vars[k]);
+  return s;
+}
+function nf(d){ return new Intl.NumberFormat(state.lang==='tr'?'tr-TR':'en-GB',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+/* Formats a number with a real minus sign; never produces "−-". */
+function fmt(n, d=0){ const v = Math.abs(n) < Math.pow(10,-d)/2 ? 0 : n; return (v<0?'−':'') + nf(d).format(Math.abs(v)); }
+function fmtSigned(n, d=0){ const s = fmt(n,d); return (n>0 && s!==fmt(0,d)) ? '+'+s : s; }
+function fmtMass(g, signed=false){
+  const f = signed ? fmtSigned : fmt;
+  return Math.abs(g) >= 1000 ? f(g/1000, 2)+' kg' : f(g, 0)+' g';
+}
+const toMin = s=>{ const m = /^(\d{1,2}):(\d{2})/.exec(s||''); return m ? (+m[1])*60 + (+m[2]) : NaN; };
+const hhmm = m=>{ m = ((Math.round(m)%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+const devName = d=> d.name || t('p_'+d.type);
+/* Turkish locative suffix for a clock time as it is read aloud (11:45'te, 22:00'de, 18:30'da). */
+function trLoc(m){
+  m = ((Math.round(m)%1440)+1440)%1440; const hh = Math.floor(m/60), mm = m%60; const n = mm || hh;
+  if(n===0) return 'da';
+  const units = {1:'de',2:'de',3:'te',4:'te',5:'te',6:'da',7:'de',8:'de',9:'da'};
+  const tens = {1:'da',2:'de',3:'da',4:'ta',5:'de'};
+  return n%10 ? units[n%10] : tens[n/10];
+}
+
+/* =====================================================================
+   5. INTENSITY, PRICE, OPTIMIZATION
+   ===================================================================== */
+function hourly(){ return MODEL[state.season].map(r=>r.intensity); }
+/* Value at time th (hours), linear interpolation between hour midpoints. */
+function intensityAt(th, arr){
+  arr = arr || hourly();
+  const x = th - .5, i = Math.floor(x), f = x - i;
+  const a = arr[((i%24)+24)%24], b = arr[(((i+1)%24)+24)%24];
+  return a + (b-a)*f;
+}
+function priceAt(th){
+  const T = state.tariff;
+  if(T.type==='flat') return T.flat;
+  const h = ((Math.floor(th)%24)+24)%24;
+  return (h>=6 && h<17) ? T.day : (h>=17 && h<22) ? T.peak : T.night;
+}
+/* CO₂ (g) and cost (TL) of one run starting at startMin, integrated in 5-minute steps. */
+function runStats(startMin, dev, arr){
+  const durMin = dev.dur*60;
+  const steps = Math.max(1, Math.round(durMin/5));
+  const stepMin = durMin/steps, e = dev.kwh/steps;
+  let co2 = 0, tl = 0;
+  for(let i=0;i<steps;i++){
+    const th = ((startMin + (i+.5)*stepMin)/60) % 24;
+    co2 += e*intensityAt(th, arr);
+    tl  += e*priceAt(th);
+  }
+  return {co2, tl};
+}
+function optimize(dev){
+  const arr = hourly();
+  const E = toMin(dev.earliest); let L = toMin(dev.latest); let U = toMin(dev.usual);
+  const durMin = dev.dur*60;
+  if(L <= E) L += 1440;
+  if(U < E && L > 1440) U += 1440;
+  const usual = {start:U, ...runStats(U, dev, arr)};
+  const out = {usual, best:usual, none:false, short:false, same:false};
+  if(!(dev.kwh>0) || !(dev.dur>0) || isNaN(E) || isNaN(L) || isNaN(U)) return out;
+  if(L - E < durMin){ out.short = true; return out; }
+  const cands = [usual];
+  for(let s=E; s+durMin<=L+1e-9; s+=15) cands.push({start:s, ...runStats(s, dev, arr)});
+  const eps = 1e-9;
+  const dist = c => Math.min(Math.abs(c.start-U), 1440-Math.abs(c.start-U)%1440);
+  let key;
+  if(state.mode==='climate') key = c => [c.co2, c.tl, dist(c)];
+  else if(state.mode==='bill') key = c => [c.tl, c.co2, dist(c)];
+  else key = c => [(usual.co2>0?c.co2/usual.co2:1) + (usual.tl>0?c.tl/usual.tl:1), c.co2, dist(c)];
+  const pool = state.mode==='winwin'
+    ? cands.filter(c => c.co2 <= usual.co2*(1+eps)+eps && c.tl <= usual.tl*(1+eps)+eps)
+    : cands;
+  const less = (a,b)=>{ const ka=key(a), kb=key(b); for(let i=0;i<ka.length;i++){ if(ka[i] < kb[i]-1e-9) return true; if(ka[i] > kb[i]+1e-9) return false; } return false; };
+  let best = pool[0];
+  for(const c of pool) if(less(c,best)) best = c;
+  if(best === usual || (Math.abs(best.co2-usual.co2)<1e-6 && Math.abs(best.tl-usual.tl)<1e-6)){
+    best = usual;
+    if(state.mode==='winwin') out.none = true; else out.same = true;
+  }
+  out.best = best;
+  return out;
+}
+function annual(dev, res){
+  const k = dev.week*52;
+  return {
+    co2u: res.usual.co2*k, co2b: res.best.co2*k, tlu: res.usual.tl*k, tlb: res.best.tl*k
+  };
+}
+
+/* =====================================================================
+   6. RENDERING
+   ===================================================================== */
+function renderStatic(){
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>el.innerHTML = t(el.dataset.i18nHtml));
+  $('#langBtn').textContent = state.lang==='tr' ? 'EN' : 'TR';
+  $('#langBtn').setAttribute('aria-label', state.lang==='tr' ? 'Switch to English' : 'Türkçeye geç');
+  $('#seasonSeg').innerHTML = SEASONS.map(s=>`<button type="button" data-season="${s}" aria-pressed="${s===state.season}">${t(s)}</button>`).join('');
+  $('#modeSeg').innerHTML = ['climate','winwin','bill'].map(m=>`<button type="button" data-mode="${m}" aria-pressed="${m===state.mode}">${t('mode_'+m)}</button>`).join('');
+  $('#modeHint').textContent = t('mode_'+state.mode+'_d');
+  $('#tariffSeg').innerHTML = ['tou','flat'].map(m=>`<button type="button" data-tariff="${m}" aria-pressed="${m===state.tariff.type}">${t('tariff_'+m)}</button>`).join('');
+  const T = state.tariff;
+  const fields = T.type==='tou' ? ['day','peak','night'] : ['flat'];
+  $('#tariffInputs').innerHTML = fields.map(k=>`<label class="f">${t('t_'+k)}<input type="number" min="0" step="0.05" data-tkey="${k}" value="${T[k]}"></label>`).join('');
+  $('#presetSel').innerHTML = Object.keys(PRESETS).map(k=>`<option value="${k}">${t('p_'+k)}</option>`).join('');
+  renderDevices();
+}
+function renderDevices(){
+  $('#devices').innerHTML = state.devices.map(d=>`
+    <article class="card dev" data-id="${d.id}">
+      <div class="dev-head">
+        <input type="text" data-field="name" value="${esc(devName(d))}" aria-label="${esc(t('p_custom'))}" maxlength="40">
+        <button type="button" data-remove="${d.id}" title="${t('remove')}">${t('remove')}</button>
+      </div>
+      <div class="dev-inputs">
+        <label class="f">${t('f_kwh')}<input type="number" data-field="kwh" min="0.05" step="0.1" value="${d.kwh}"></label>
+        <label class="f">${t('f_dur')}<input type="number" data-field="dur" min="0.25" max="23" step="0.25" value="${d.dur}"></label>
+        <label class="f">${t('f_week')}<input type="number" data-field="week" min="0" max="21" step="1" value="${d.week}"></label>
+        <label class="f">${t('f_usual')}<input type="time" data-field="usual" step="300" value="${d.usual}"></label>
+        <label class="f">${t('f_earliest')}<input type="time" data-field="earliest" step="300" value="${d.earliest}"></label>
+        <label class="f">${t('f_latest')}<input type="time" data-field="latest" step="300" value="${d.latest}"></label>
+      </div>
+      <div class="dev-result"></div>
+    </article>`).join('');
+  recompute();
+}
+function resultHTML(d, r){
+  const a = annual(d, r);
+  const dRun = {co2: r.best.co2 - r.usual.co2, tl: r.best.tl - r.usual.tl};
+  const dYr = {co2: a.co2b - a.co2u, tl: a.tlb - a.tlu};
+  const moved = r.best !== r.usual;
+  const co2Up = dRun.co2 > 1e-6;
+  const cls = co2Up ? 'bad' : moved ? '' : 'neutral';
+  let head;
+  if(moved) head = `${t('res_start',{to:hhmm(r.best.start), loc:trLoc(r.best.start)})} <small>(${t('res_instead',{from:hhmm(r.usual.start)})})</small>`;
+  else head = t('res_keep',{from:hhmm(r.usual.start)});
+  let msg = '';
+  if(r.short) msg = `<p class="msg red">${t('window_short')}</p>`;
+  else if(r.none) msg = `<p class="msg">${t('none_winwin')}</p>`;
+  else if(r.same) msg = `<p class="msg">${t('res_same')}</p>`;
+  if(co2Up) msg += `<p class="msg red">${t('co2_up',{x:fmtMass(dYr.co2,true)})}</p>`;
+  const c = v => v < -1e-6 ? 'pos' : v > 1e-6 ? 'neg' : '';
+  return `<div class="result ${cls}"><div class="when">${head}</div>${msg}</div>
+  <table class="t">
+    <thead><tr><th></th><th>${t('th_co2run')}</th><th>${t('th_tlrun')}</th><th>${t('th_co2yr')}</th><th>${t('th_tlyr')}</th></tr></thead>
+    <tbody>
+      <tr><td>${t('row_usual')}</td><td>${fmtMass(r.usual.co2)}</td><td>${fmt(r.usual.tl,2)}</td><td>${fmt(a.co2u/1000,1)} kg</td><td>${fmt(a.tlu,0)}</td></tr>
+      <tr><td>${t('row_sugg')}</td><td>${fmtMass(r.best.co2)}</td><td>${fmt(r.best.tl,2)}</td><td>${fmt(a.co2b/1000,1)} kg</td><td>${fmt(a.tlb,0)}</td></tr>
+      <tr><td>${t('row_diff')}</td><td class="${c(dRun.co2)}">${fmtMass(dRun.co2,true)}</td><td class="${c(dRun.tl)}">${fmtSigned(dRun.tl,2)}</td><td class="${c(dYr.co2)}">${fmtSigned(dYr.co2/1000,1)} kg</td><td class="${c(dYr.tl)}">${fmtSigned(dYr.tl,0)}</td></tr>
+    </tbody>
+  </table>`;
+}
+let lastResults = [];
+function recompute(){
+  lastResults = state.devices.map(d=>({dev:d, res:optimize(d)}));
+  lastResults.forEach(({dev,res})=>{
+    const el = document.querySelector(`.dev[data-id="${dev.id}"] .dev-result`);
+    if(el) el.innerHTML = resultHTML(dev,res);
+  });
+}
+
+/* =====================================================================
+   7. EVENTS
+   ===================================================================== */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.id==='langBtn'){ state.lang = state.lang==='tr'?'en':'tr'; renderStatic(); return; }
+  if(b.dataset.season){ state.season = b.dataset.season; renderStatic(); return; }
+  if(b.dataset.mode){ state.mode = b.dataset.mode; renderStatic(); return; }
+  if(b.dataset.tariff){ state.tariff.type = b.dataset.tariff; renderStatic(); return; }
+  if(b.dataset.remove){ state.devices = state.devices.filter(d=>d.id!=b.dataset.remove); renderDevices(); return; }
+  if(b.id==='addBtn'){ state.devices.push(makeDevice($('#presetSel').value)); renderDevices(); return; }
+});
+document.addEventListener('input', e=>{
+  const el = e.target;
+  if(el.dataset.tkey){ const v = parseFloat(el.value); if(v>=0){ state.tariff[el.dataset.tkey] = v; recompute(); } return; }
+  const card = el.closest('.dev'); if(!card || !el.dataset.field) return;
+  const d = state.devices.find(x=>x.id==card.dataset.id); if(!d) return;
+  const f = el.dataset.field;
+  if(f==='name'){ d.name = el.value.trim()===t('p_'+d.type) ? '' : el.value; }
+  else if(['usual','earliest','latest'].includes(f)){ if(isNaN(toMin(el.value))) return; d[f] = el.value; }
+  else { const v = parseFloat(el.value); if(!(v>=0)) return; if(f!=='week' && v<=0) return; d[f] = f==='week' ? Math.round(v) : v; }
+  recompute();
+});
+
+renderStatic();
+</script>
+</body>
+</html>

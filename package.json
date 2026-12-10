@@ -1,0 +1,13 @@
+{
+  "name": "cleanhour",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shift flexible home appliances to the cleanest hours of Türkiye's grid.",
+  "scripts": {
+    "test": "node tests/run.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
